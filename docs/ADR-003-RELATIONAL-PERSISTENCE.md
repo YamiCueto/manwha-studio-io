@@ -25,10 +25,11 @@
    - `domain/models/persistence.py` y `domain/ports/persistence.py` no importan SQLAlchemy, PyMySQL ni Alembic.
    - Los repositorios SQLAlchemy no hacen `commit()` individuales; la atomicidad pertenece a `SqlAlchemyUnitOfWork`, con `pool_pre_ping=True`, timeout de conexión, rollback automático ante excepciones y cierre determinista de sesión.
 
-5. **Seguridad y aislamiento de pruebas**
+5. **Seguridad, migraciones destructivas y aislamiento de pruebas**
    - Credenciales separadas para ejecución (`manhwa_app`), migraciones (`manhwa_migrator`) y pruebas (`manhwa_test_app`, `manhwa_test_migrator`), sin usar `root` desde casos de uso ni pruebas.
    - `TestDatabaseSettings` rechaza cualquier `TEST_DB_NAME` distinto de `manhwa_studio_test`.
-   - Auditoría read-only detectó `bind_address=NULL` (`::`, puerto `3306`) y reglas de firewall Inbound `Allow` en perfil `Public` para `mysqld`. Por ello **no se ejecutaron escrituras ni aprovisionamiento** sin autorización explícita.
+   - La protección fail-closed `assert_destructive_migration_allowed(SELECT DATABASE())` se ejecuta **antes de cualquier DDL destructivo** directamente al inicio de `downgrade()` en `0001_initial_schema.py` y se incluye en `migrations/script.py.mako` para toda migración futura. No se confía en `on_version_apply` porque en Alembic `1.20.1` dicho callback se ejecuta después del paso de migración.
+   - Auditoría read-only detectó `bind_address=NULL` (`::`, puerto `3306`) y reglas de firewall Inbound `Allow` en perfil `Public` para `mysqld`.
 
 ## Alternativas descartadas
 

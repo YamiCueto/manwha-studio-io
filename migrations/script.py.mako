@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 import sqlalchemy as sa
-from alembic import op
+from alembic import context, op
 
 ${imports if imports else ""}
 
@@ -25,4 +25,11 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    if not context.is_offline_mode():
+        from manhwa_ocr.infrastructure.database.migration_guard import (
+            assert_destructive_migration_allowed,
+        )
+
+        active_db = op.get_bind().execute(sa.text("SELECT DATABASE()")).scalar_one_or_none()
+        assert_destructive_migration_allowed(active_db)
     ${downgrades if downgrades else "pass"}
