@@ -119,6 +119,10 @@ export class StudioApiService {
     return this.http.get<PageEditorPayload>(`${this.baseUrl}/pages/${pageId}/editor`);
   }
 
+  getPageReview(pageId: string): Observable<PageReview | null> {
+    return this.http.get<PageReview | null>(`${this.baseUrl}/pages/${pageId}/review`);
+  }
+
   savePageReview(pageId: string, payload: SavePageReviewPayload): Observable<PageReview> {
     return this.http.put<PageReview>(`${this.baseUrl}/pages/${pageId}/review`, payload);
   }

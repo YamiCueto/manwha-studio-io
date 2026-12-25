@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import { polygonToBBox } from '../../core/canvas-math';
 import { StudioApiService } from '../../core/studio-api.service';
 import {
@@ -25,6 +26,22 @@ import {
   StudioCanvasComponent,
 } from './studio-canvas.component';
 
+interface PendingNavigation {
+  kind: 'page' | 'chapter' | 'project';
+  id: string;
+}
+
+interface ConflictState {
+  pageId: string;
+  message: string;
+}
+
+export function buildReviewSnapshot(panels: ReviewedPanel[], regions: ReviewedRegion[]): string {
+  const sortedPanels = [...panels].sort((a, b) => a.id.localeCompare(b.id));
+  const sortedRegions = [...regions].sort((a, b) => a.id.localeCompare(b.id));
+  return JSON.stringify({ panels: sortedPanels, regions: sortedRegions });
+}
+
 @Component({
   selector: 'app-editor-shell',
   standalone: true,
@@ -42,8 +59,9 @@ import {
           <select
             class="select"
             aria-label="Proyecto"
+            [disabled]="saving()"
             [value]="activeProjectId() ?? ''"
-            (change)="onProjectSelected($any($event.target).value)"
+            (change)="requestSelectProject($any($event.target).value)"
           >
             @if (!projects().length) {
               <option value="">Sin proyectos</option>
@@ -52,13 +70,14 @@ import {
               <option [value]="project.id">{{ project.name }}</option>
             }
           </select>
-          <button class="btn btn-sm" (click)="openProjectModal.set(true)">+ Proyecto</button>
+          <button class="btn btn-sm" [disabled]="saving()" (click)="openProjectModal.set(true)">+ Proyecto</button>
 
           <select
             class="select"
             aria-label="Capítulo"
+            [disabled]="saving()"
             [value]="activeChapterId() ?? ''"
-            (change)="onChapterSelected($any($event.target).value)"
+            (change)="requestSelectChapter($any($event.target).value)"
           >
             @if (!chapters().length) {
               <option value="">Sin capítulos</option>
@@ -71,7 +90,7 @@ import {
           </select>
           <button
             class="btn btn-sm"
-            [disabled]="!activeProjectId()"
+            [disabled]="!activeProjectId() || saving()"
             (click)="openChapterModal.set(true)"
           >
             + Capítulo
@@ -89,21 +108,21 @@ import {
           />
           <button
             class="btn"
-            [disabled]="!activeChapterId()"
+            [disabled]="!activeChapterId() || saving()"
             (click)="fileInput.click()"
           >
             Importar
           </button>
           <button
             class="btn"
-            [disabled]="!activeChapterId()"
+            [disabled]="!activeChapterId() || saving()"
             (click)="exportManifest()"
           >
             Exportar
           </button>
           <button
             class="btn btn-primary"
-            [disabled]="!activeChapterId() || !pages().length"
+            [disabled]="!activeChapterId() || !pages().length || saving()"
             (click)="openProcessModal.set(true)"
           >
             Procesar capítulo
@@ -122,7 +141,8 @@ import {
               <button
                 class="thumb-card"
                 [class.active]="page.id === activePageId()"
-                (click)="selectPage(page.id)"
+                [disabled]="saving()"
+                (click)="requestSelectPage(page.id)"
               >
                 <div class="thumb-img-wrap">
                   <img [src]="api.resolveMediaUrl(page.image_url)" [alt]="page.original_filename" />
@@ -160,6 +180,7 @@ import {
             <button
               class="btn btn-sm btn-tool"
               [class.active]="tool() === 'select'"
+              [disabled]="isBusy()"
               (click)="tool.set('select')"
             >
               Seleccionar
@@ -167,6 +188,7 @@ import {
             <button
               class="btn btn-sm btn-tool"
               [class.active]="tool() === 'pan'"
+              [disabled]="isBusy()"
               (click)="tool.set('pan')"
             >
               Mano
@@ -174,16 +196,16 @@ import {
             <button
               class="btn btn-sm btn-tool"
               [class.active]="tool() === 'draw'"
-              [disabled]="!activePage()"
+              [disabled]="!activePage() || isBusy()"
               (click)="tool.set('draw')"
             >
               Crear región
             </button>
             <span style="width: 1px; height: 18px; background: var(--border-subtle); margin: 0 4px;"></span>
-            <button class="btn btn-sm" (click)="adjustZoom(0.85)">−</button>
+            <button class="btn btn-sm" [disabled]="loadingPage()" (click)="adjustZoom(0.85)">−</button>
             <span class="mono" style="min-width: 48px; text-align: center;">{{ zoomPercent() }}%</span>
-            <button class="btn btn-sm" (click)="adjustZoom(1.18)">+</button>
-            <button class="btn btn-sm" (click)="triggerFit()">Ajustar</button>
+            <button class="btn btn-sm" [disabled]="loadingPage()" (click)="adjustZoom(1.18)">+</button>
+            <button class="btn btn-sm" [disabled]="loadingPage()" (click)="triggerFit()">Ajustar</button>
           </div>
 
           <app-studio-canvas
@@ -198,6 +220,7 @@ import {
             [tool]="tool()"
             [zoom]="zoom()"
             [fitTrigger]="fitTrigger()"
+            [disabled]="isBusy()"
             (selectionChange)="onCanvasSelection($event)"
             (zoomChange)="zoom.set($event)"
             (regionBBoxChanged)="onRegionBBoxChanged($event)"
@@ -210,6 +233,28 @@ import {
           @if (bannerMessage()) {
             <div class="alert" [class.alert-error]="bannerKind() === 'error'" [class.alert-ok]="bannerKind() === 'ok'">
               {{ bannerMessage() }}
+            </div>
+          }
+
+          @if (conflictState(); as conflict) {
+            <section class="panel-card" style="border-color: rgba(251, 113, 133, 0.55);">
+              <div class="panel-title" style="color: var(--rose);">Conflicto de versión (409)</div>
+              <div style="font-size: 12px;">{{ conflict.message }}</div>
+              <div class="row-gap" style="flex-wrap: wrap;">
+                <button class="btn btn-sm btn-primary" (click)="resolveConflictKeepLocal()">
+                  Conservar local y reintentar
+                </button>
+                <button class="btn btn-sm btn-danger" (click)="resolveConflictReloadServer()">
+                  Recargar servidor
+                </button>
+              </div>
+            </section>
+          }
+
+          @if (newerRunAvailable()) {
+            <div class="alert alert-ok" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <span>Existe una ejecución más reciente para esta página.</span>
+              <button class="btn btn-sm" (click)="reloadActivePageFromServer()">Recargar</button>
             </div>
           }
 
@@ -234,18 +279,27 @@ import {
             <section class="panel-card">
               <div class="panel-title-row">
                 <span class="panel-title">Inspector</span>
-                @if (selectedRegion(); as region) {
-                  <span
-                    class="badge"
-                    [class.badge-warn]="region.confidence < 0.8 || region.requires_review"
-                    [class.badge-ok]="region.confidence >= 0.8 && !region.requires_review"
-                  >
-                    {{ (region.confidence * 100).toFixed(0) }}%
-                  </span>
-                }
+                <div class="row-gap">
+                  @if (isDirty()) {
+                    <span class="badge badge-warn">sin guardar</span>
+                  }
+                  @if (selectedRegion(); as region) {
+                    <span
+                      class="badge"
+                      [class.badge-warn]="region.confidence < 0.8 || region.requires_review"
+                      [class.badge-ok]="region.confidence >= 0.8 && !region.requires_review"
+                    >
+                      {{ (region.confidence * 100).toFixed(0) }}%
+                    </span>
+                  }
+                </div>
               </div>
 
-              @if (selectedRegion(); as region) {
+              @if (loadingPage()) {
+                <div style="color: var(--text-secondary); font-size: 12px;">
+                  Cargando página... edición y guardado deshabilitados temporalmente.
+                </div>
+              } @else if (selectedRegion(); as region) {
                 <form [formGroup]="regionForm" (ngSubmit)="applyRegionEdits()" style="display:flex; flex-direction:column; gap:10px;">
                   <div style="font-weight: 700;">
                     {{ region.id }}
@@ -259,11 +313,11 @@ import {
                   </div>
                   <div class="field">
                     <label for="correctedText">Texto corregido</label>
-                    <textarea id="correctedText" class="textarea" formControlName="correctedText"></textarea>
+                    <textarea id="correctedText" class="textarea" formControlName="correctedText" (input)="commitActiveRegionForm()"></textarea>
                   </div>
                   <div class="field">
                     <label for="classification">Tipo</label>
-                    <select id="classification" class="select" formControlName="classification">
+                    <select id="classification" class="select" formControlName="classification" (change)="commitActiveRegionForm()">
                       <option value="dialogue">Diálogo</option>
                       <option value="narration">Narración</option>
                       <option value="sfx">Onomatopeya</option>
@@ -271,7 +325,7 @@ import {
                     </select>
                   </div>
                   <label class="row-gap" style="font-size:12px; color: var(--text-secondary);">
-                    <input type="checkbox" formControlName="requiresReview" />
+                    <input type="checkbox" formControlName="requiresReview" (change)="commitActiveRegionForm()" />
                     Requiere revisión
                   </label>
                   <div class="coords-grid mono">
@@ -281,8 +335,8 @@ import {
                     <div class="coords-cell">y2: {{ region.bbox.y2 }}</div>
                   </div>
                   <div class="row-gap">
-                    <button type="submit" class="btn btn-sm" style="flex:1;">Aplicar cambio</button>
-                    <button type="button" class="btn btn-sm btn-danger" (click)="toggleDeleteSelectedRegion()">
+                    <button type="submit" class="btn btn-sm" [disabled]="isBusy()" style="flex:1;">Aplicar cambio</button>
+                    <button type="button" class="btn btn-sm btn-danger" [disabled]="isBusy()" (click)="toggleDeleteSelectedRegion()">
                       {{ region.deleted ? 'Restaurar' : 'Eliminar' }}
                     </button>
                   </div>
@@ -296,7 +350,7 @@ import {
                     <div class="coords-cell">x2: {{ panel.bbox.x2 }}</div>
                     <div class="coords-cell">y2: {{ panel.bbox.y2 }}</div>
                   </div>
-                  <button class="btn btn-sm btn-danger" (click)="toggleDeleteSelectedPanel()">
+                  <button class="btn btn-sm btn-danger" [disabled]="isBusy()" (click)="toggleDeleteSelectedPanel()">
                     {{ panel.deleted ? 'Restaurar viñeta' : 'Ocultar viñeta' }}
                   </button>
                 </div>
@@ -308,13 +362,16 @@ import {
 
               <button
                 class="btn btn-primary"
-                [disabled]="!activePageId() || saving()"
+                [disabled]="!activePageId() || isBusy()"
                 (click)="saveReview()"
               >
                 {{ saving() ? 'Guardando...' : 'Guardar corrección' }}
               </button>
               <div style="font-size: 11px; color: var(--text-muted);" class="mono">
                 Versión revisión: v{{ reviewVersion() }}
+                @if (activeRunId(); as rid) {
+                  · run {{ rid.slice(0, 8) }}
+                }
               </div>
             </section>
 
@@ -329,7 +386,7 @@ import {
                     class="order-item"
                     [class.active]="selection()?.kind === 'region' && selection()?.id === region.id"
                     [class.deleted]="region.deleted"
-                    (click)="focusRegion(region.id)"
+                    (click)="!isBusy() && focusRegion(region.id)"
                   >
                     <span class="mono" style="color: var(--text-muted);">{{ region.reading_order }}</span>
                     <span class="order-item-label">
@@ -337,14 +394,14 @@ import {
                     </span>
                     <button
                       class="btn btn-sm"
-                      [disabled]="idx === 0"
+                      [disabled]="idx === 0 || isBusy()"
                       (click)="$event.stopPropagation(); moveRegion(region.id, -1)"
                     >
                       ↑
                     </button>
                     <button
                       class="btn btn-sm"
-                      [disabled]="idx === sortedRegions().length - 1"
+                      [disabled]="idx === sortedRegions().length - 1 || isBusy()"
                       (click)="$event.stopPropagation(); moveRegion(region.id, 1)"
                     >
                       ↓
@@ -434,6 +491,22 @@ import {
           <span>CPU · OCR local</span>
         </div>
       </footer>
+
+      @if (pendingNavigation()) {
+        <div class="modal-backdrop">
+          <div class="modal-card">
+            <h3 class="modal-title">Cambios sin guardar</h3>
+            <div style="font-size: 12px; color: var(--text-secondary);">
+              Hay correcciones pendientes en esta página. ¿Qué deseas hacer antes de cambiar de contexto?
+            </div>
+            <div class="modal-actions">
+              <button type="button" class="btn" (click)="cancelPendingNavigation()">Cancelar</button>
+              <button type="button" class="btn btn-danger" (click)="discardAndContinue()">Descartar</button>
+              <button type="button" class="btn btn-primary" (click)="saveAndContinue()">Guardar y continuar</button>
+            </div>
+          </div>
+        </div>
+      }
 
       @if (openProjectModal()) {
         <div class="modal-backdrop" (click)="openProjectModal.set(false)">
@@ -551,7 +624,11 @@ export class EditorShellComponent implements OnInit, OnDestroy {
   readonly rightTab = signal<'inspector' | 'jobs'>('inspector');
   readonly zoom = signal(1);
   readonly fitTrigger = signal(0);
+  readonly loadingPage = signal(false);
   readonly saving = signal(false);
+  readonly newerRunAvailable = signal(false);
+  readonly conflictState = signal<ConflictState | null>(null);
+  readonly pendingNavigation = signal<PendingNavigation | null>(null);
   readonly bannerMessage = signal<string | null>(null);
   readonly bannerKind = signal<'ok' | 'error'>('ok');
 
@@ -559,8 +636,20 @@ export class EditorShellComponent implements OnInit, OnDestroy {
   readonly openChapterModal = signal(false);
   readonly openProcessModal = signal(false);
 
-  readonly activePage = computed(() =>
-    this.pages().find((p) => p.id === this.activePageId()) ?? null,
+  private readonly baselineSnapshot = signal<string>(buildReviewSnapshot([], []));
+  private readonly formDirtySignal = signal(false);
+
+  readonly isBusy = computed(() => this.loadingPage() || this.saving());
+  readonly isDirty = computed(
+    () =>
+      !this.loadingPage() &&
+      this.activePageId() !== null &&
+      (this.formDirtySignal() ||
+        buildReviewSnapshot(this.panels(), this.regions()) !== this.baselineSnapshot()),
+  );
+
+  readonly activePage = computed(
+    () => this.pages().find((p) => p.id === this.activePageId()) ?? null,
   );
   readonly zoomPercent = computed(() => Math.round(this.zoom() * 100));
   readonly sortedRegions = computed(() =>
@@ -584,7 +673,10 @@ export class EditorShellComponent implements OnInit, OnDestroy {
     return this.panels().find((p) => p.id === sel.id) ?? null;
   });
   readonly activeJob = computed(
-    () => this.jobs().find((j) => j.status === 'running' || j.status === 'pending') ?? this.jobs()[0] ?? null,
+    () =>
+      this.jobs().find((j) => j.status === 'running' || j.status === 'pending') ??
+      this.jobs()[0] ??
+      null,
   );
 
   readonly regionForm = this.fb.nonNullable.group({
@@ -613,15 +705,38 @@ export class EditorShellComponent implements OnInit, OnDestroy {
   });
 
   private pollTimer: ReturnType<typeof setInterval> | null = null;
+  private projectsSub: Subscription | null = null;
+  private chaptersSub: Subscription | null = null;
+  private pagesSub: Subscription | null = null;
+  private pageLoadSub: Subscription | null = null;
+  private jobsSub: Subscription | null = null;
+  private saveSub: Subscription | null = null;
+  private projectReqSeq = 0;
+  private chapterReqSeq = 0;
+  private pagesReqSeq = 0;
+  private pageLoadReqSeq = 0;
+  private jobsReqSeq = 0;
+  private saveReqSeq = 0;
+
+  @HostListener('window:beforeunload', ['$event'])
+  onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.isDirty()) {
+      event.preventDefault();
+    }
+  }
 
   ngOnInit(): void {
     this.api.health().subscribe({
       next: (h) => this.health.set(h),
-      error: () => this.showBanner('No se pudo conectar con la API local en 127.0.0.1:8000.', 'error'),
+      error: () =>
+        this.showBanner('No se pudo conectar con la API local en 127.0.0.1:8000.', 'error'),
     });
     this.loadProjects();
     this.pollTimer = setInterval(() => {
-      if (this.activeChapterId() && this.jobs().some((j) => j.status === 'pending' || j.status === 'running')) {
+      if (
+        this.activeChapterId() &&
+        this.jobs().some((j) => j.status === 'pending' || j.status === 'running')
+      ) {
         this.refreshJobs(true);
       }
     }, 2000);
@@ -631,11 +746,22 @@ export class EditorShellComponent implements OnInit, OnDestroy {
     if (this.pollTimer) {
       clearInterval(this.pollTimer);
     }
+    this.projectsSub?.unsubscribe();
+    this.chaptersSub?.unsubscribe();
+    this.pagesSub?.unsubscribe();
+    this.pageLoadSub?.unsubscribe();
+    this.jobsSub?.unsubscribe();
+    this.saveSub?.unsubscribe();
   }
 
   loadProjects(selectId?: string): void {
-    this.api.listProjects().subscribe({
+    this.projectsSub?.unsubscribe();
+    const seq = ++this.projectReqSeq;
+    this.projectsSub = this.api.listProjects().subscribe({
       next: (items) => {
+        if (seq !== this.projectReqSeq) {
+          return;
+        }
         this.projects.set(items);
         const chosen = selectId ?? this.activeProjectId() ?? items[0]?.id ?? null;
         if (chosen) {
@@ -646,18 +772,102 @@ export class EditorShellComponent implements OnInit, OnDestroy {
     });
   }
 
+  requestSelectProject(projectId: string): void {
+    if (projectId === (this.activeProjectId() ?? '')) {
+      return;
+    }
+    this.commitActiveRegionForm();
+    if (this.isDirty()) {
+      this.pendingNavigation.set({ kind: 'project', id: projectId });
+      return;
+    }
+    this.onProjectSelected(projectId);
+  }
+
+  requestSelectChapter(chapterId: string): void {
+    if (chapterId === (this.activeChapterId() ?? '')) {
+      return;
+    }
+    this.commitActiveRegionForm();
+    if (this.isDirty()) {
+      this.pendingNavigation.set({ kind: 'chapter', id: chapterId });
+      return;
+    }
+    this.onChapterSelected(chapterId);
+  }
+
+  requestSelectPage(pageId: string): void {
+    if (pageId === this.activePageId()) {
+      return;
+    }
+    this.commitActiveRegionForm();
+    if (this.isDirty()) {
+      this.pendingNavigation.set({ kind: 'page', id: pageId });
+      return;
+    }
+    this.selectPage(pageId);
+  }
+
+  cancelPendingNavigation(): void {
+    this.pendingNavigation.set(null);
+  }
+
+  discardAndContinue(): void {
+    const nav = this.pendingNavigation();
+    this.pendingNavigation.set(null);
+    this.conflictState.set(null);
+    this.formDirtySignal.set(false);
+    this.regionForm.markAsPristine();
+    if (!nav) {
+      return;
+    }
+    this.executeNavigation(nav);
+  }
+
+  saveAndContinue(): void {
+    const nav = this.pendingNavigation();
+    if (!nav) {
+      return;
+    }
+    this.saveReview(() => {
+      this.pendingNavigation.set(null);
+      this.executeNavigation(nav);
+    });
+  }
+
+  private executeNavigation(nav: PendingNavigation): void {
+    if (nav.kind === 'project') {
+      this.onProjectSelected(nav.id);
+    } else if (nav.kind === 'chapter') {
+      this.onChapterSelected(nav.id);
+    } else {
+      this.selectPage(nav.id);
+    }
+  }
+
   onProjectSelected(projectId: string): void {
+    this.chaptersSub?.unsubscribe();
+    this.pagesSub?.unsubscribe();
+    this.pageLoadSub?.unsubscribe();
+    this.jobsSub?.unsubscribe();
+    this.saveSub?.unsubscribe();
+    this.saveReqSeq++;
+    this.saving.set(false);
+    const seq = ++this.chapterReqSeq;
     this.activeProjectId.set(projectId || null);
     this.activeChapterId.set(null);
+    this.chapters.set([]);
     this.pages.set([]);
     this.jobs.set([]);
     this.clearEditor();
     if (!projectId) {
-      this.chapters.set([]);
       return;
     }
-    this.api.listChapters(projectId).subscribe({
+    this.chaptersSub = this.api.listChapters(projectId).subscribe({
       next: (items) => {
+        if (seq !== this.chapterReqSeq || this.activeProjectId() !== projectId) {
+          return;
+        }
         this.chapters.set(items);
         if (items[0]) {
           this.onChapterSelected(items[0].id);
@@ -668,21 +878,35 @@ export class EditorShellComponent implements OnInit, OnDestroy {
   }
 
   onChapterSelected(chapterId: string): void {
+    this.pagesSub?.unsubscribe();
+    this.pageLoadSub?.unsubscribe();
+    this.jobsSub?.unsubscribe();
+    this.saveSub?.unsubscribe();
+    this.saveReqSeq++;
+    this.saving.set(false);
     this.activeChapterId.set(chapterId || null);
+    this.pages.set([]);
+    this.jobs.set([]);
     this.clearEditor();
     if (!chapterId) {
-      this.pages.set([]);
-      this.jobs.set([]);
       return;
     }
     this.loadPages(chapterId);
     this.refreshJobs();
   }
 
-  loadPages(chapterId: string, selectPageId?: string): void {
-    this.api.listPages(chapterId).subscribe({
+  loadPages(chapterId: string, selectPageId?: string, reloadEditor = true): void {
+    this.pagesSub?.unsubscribe();
+    const seq = ++this.pagesReqSeq;
+    this.pagesSub = this.api.listPages(chapterId).subscribe({
       next: (res) => {
+        if (seq !== this.pagesReqSeq || this.activeChapterId() !== chapterId) {
+          return;
+        }
         this.pages.set(res.items);
+        if (!reloadEditor) {
+          return;
+        }
         const target = selectPageId ?? this.activePageId() ?? res.items[0]?.id ?? null;
         if (target && res.items.some((p) => p.id === target)) {
           this.selectPage(target);
@@ -695,84 +919,165 @@ export class EditorShellComponent implements OnInit, OnDestroy {
   }
 
   selectPage(pageId: string): void {
+    this.pageLoadSub?.unsubscribe();
+    this.saveSub?.unsubscribe();
+    this.saveReqSeq++;
+    this.saving.set(false);
+    const seq = ++this.pageLoadReqSeq;
+    this.loadingPage.set(true);
     this.activePageId.set(pageId);
+    this.activeImageUrl.set(null);
+    this.activeImageWidth.set(0);
+    this.activeImageHeight.set(0);
+    this.activeRunId.set(null);
+    this.panels.set([]);
+    this.regions.set([]);
+    this.dialogues.set([]);
     this.selection.set(null);
-    this.api.getPageEditor(pageId).subscribe({
+    this.conflictState.set(null);
+    this.newerRunAvailable.set(false);
+    this.formDirtySignal.set(false);
+    this.regionForm.markAsPristine();
+
+    this.pageLoadSub = this.api.getPageEditor(pageId).subscribe({
       next: (payload) => {
+        if (seq !== this.pageLoadReqSeq || this.activePageId() !== pageId) {
+          return;
+        }
         this.activeImageUrl.set(this.api.resolveMediaUrl(payload.image.content_url));
         this.activeImageWidth.set(payload.image.width);
         this.activeImageHeight.set(payload.image.height);
-        this.activeRunId.set(payload.latest_run?.id ?? payload.review?.processing_run_id ?? null);
         this.dialogues.set(payload.latest_run?.dialogue_candidates ?? []);
 
+        let nextPanels: ReviewedPanel[] = [];
+        let nextRegions: ReviewedRegion[] = [];
+
         if (payload.review) {
+          const originRunId = payload.review.processing_run_id ?? payload.latest_run?.id ?? null;
+          this.activeRunId.set(originRunId);
           this.reviewVersion.set(payload.review.version);
-          this.panels.set(payload.review.panels);
-          this.regions.set(payload.review.regions);
+          nextPanels = payload.review.panels;
+          nextRegions = payload.review.regions;
+          if (
+            payload.latest_run &&
+            payload.review.processing_run_id &&
+            payload.latest_run.id !== payload.review.processing_run_id
+          ) {
+            this.newerRunAvailable.set(true);
+          }
         } else if (payload.latest_run) {
+          this.activeRunId.set(payload.latest_run.id);
           this.reviewVersion.set(0);
-          this.panels.set(
-            payload.latest_run.panels.map((p) => ({
-              id: p.local_id,
-              source_panel_id: p.local_id,
-              reading_order: p.reading_order,
-              bbox: p.bbox,
-              confidence: p.confidence,
-              requires_review: p.requires_review,
-              is_manual: false,
-              deleted: false,
-            })),
-          );
+          nextPanels = payload.latest_run.panels.map((p) => ({
+            id: p.local_id,
+            source_panel_id: p.local_id,
+            reading_order: p.reading_order,
+            bbox: p.bbox,
+            confidence: p.confidence,
+            requires_review: p.requires_review,
+            is_manual: false,
+            deleted: false,
+          }));
           const assocByRegion = new Map(
             payload.latest_run.text_associations.map((a) => [a.text_region_id, a]),
           );
-          this.regions.set(
-            payload.latest_run.text_regions.map((r) => {
-              const assoc = assocByRegion.get(r.id);
-              const bbox =
-                assoc?.global_bbox ??
-                polygonToBBox(r.polygon, payload.image.width, payload.image.height);
-              return {
-                id: r.local_id,
-                source_region_id: r.local_id,
-                panel_id: assoc?.panel_id ?? null,
-                dialogue_candidate_id: assoc?.dialogue_candidate_id ?? null,
-                reading_order: r.reading_order,
-                original_text: r.text,
-                corrected_text: r.text,
-                classification: (['dialogue', 'narration', 'sfx', 'unclassified'].includes(r.type)
-                  ? r.type
-                  : 'unclassified') as TextClassification,
-                bbox,
-                polygon: r.polygon,
-                confidence: r.confidence,
-                requires_review: r.requires_review,
-                is_manual: false,
-                deleted: false,
-              };
-            }),
-          );
+          nextRegions = payload.latest_run.text_regions.map((r) => {
+            const assoc = assocByRegion.get(r.id);
+            const bbox =
+              assoc?.global_bbox ??
+              polygonToBBox(r.polygon, payload.image.width, payload.image.height);
+            return {
+              id: r.local_id,
+              source_region_id: r.local_id,
+              panel_id: assoc?.panel_id ?? null,
+              dialogue_candidate_id: assoc?.dialogue_candidate_id ?? null,
+              reading_order: r.reading_order,
+              original_text: r.text,
+              corrected_text: r.text,
+              classification: (['dialogue', 'narration', 'sfx', 'unclassified'].includes(r.type)
+                ? r.type
+                : 'unclassified') as TextClassification,
+              bbox,
+              polygon: r.polygon,
+              confidence: r.confidence,
+              requires_review: r.requires_review,
+              is_manual: false,
+              deleted: false,
+            };
+          });
         } else {
+          this.activeRunId.set(null);
           this.reviewVersion.set(0);
-          this.panels.set([]);
-          this.regions.set([]);
         }
+
+        this.panels.set(nextPanels);
+        this.regions.set(nextRegions);
+        this.baselineSnapshot.set(buildReviewSnapshot(nextPanels, nextRegions));
+        this.formDirtySignal.set(false);
+        this.loadingPage.set(false);
         this.triggerFit();
       },
-      error: (err) => this.handleHttpError(err),
+      error: (err) => {
+        if (seq !== this.pageLoadReqSeq || this.activePageId() !== pageId) {
+          return;
+        }
+        this.loadingPage.set(false);
+        this.handleHttpError(err);
+      },
     });
   }
 
+  reloadActivePageFromServer(): void {
+    const pageId = this.activePageId();
+    if (!pageId) {
+      return;
+    }
+    this.selectPage(pageId);
+  }
+
+  commitActiveRegionForm(): void {
+    const sel = this.selection();
+    if (!sel || sel.kind !== 'region') {
+      return;
+    }
+    if (!this.regionForm.dirty) {
+      return;
+    }
+    const raw = this.regionForm.getRawValue();
+    this.regions.update((list) =>
+      list.map((r) =>
+        r.id === sel.id
+          ? {
+              ...r,
+              corrected_text: raw.correctedText,
+              classification: raw.classification,
+              requires_review: raw.requiresReview,
+            }
+          : r,
+      ),
+    );
+    this.regionForm.markAsPristine();
+    this.formDirtySignal.set(false);
+  }
+
   onCanvasSelection(sel: CanvasSelection | null): void {
+    if (this.isBusy()) {
+      return;
+    }
+    this.commitActiveRegionForm();
     this.selection.set(sel);
     if (sel?.kind === 'region') {
       const region = this.regions().find((r) => r.id === sel.id);
       if (region) {
-        this.regionForm.patchValue({
-          correctedText: region.corrected_text,
-          classification: region.classification,
-          requiresReview: region.requires_review,
-        });
+        this.regionForm.reset(
+          {
+            correctedText: region.corrected_text,
+            classification: region.classification,
+            requiresReview: region.requires_review,
+          },
+          { emitEvent: false },
+        );
+        this.regionForm.markAsPristine();
         this.rightTab.set('inspector');
       }
     }
@@ -783,18 +1088,28 @@ export class EditorShellComponent implements OnInit, OnDestroy {
   }
 
   onRegionBBoxChanged(event: { id: string; bbox: ReviewedBBox }): void {
+    if (this.isBusy()) {
+      return;
+    }
     this.regions.update((list) =>
       list.map((r) => (r.id === event.id ? { ...r, bbox: event.bbox } : r)),
     );
   }
 
   onPanelBBoxChanged(event: { id: string; bbox: ReviewedBBox }): void {
+    if (this.isBusy()) {
+      return;
+    }
     this.panels.update((list) =>
       list.map((p) => (p.id === event.id ? { ...p, bbox: event.bbox } : p)),
     );
   }
 
   onManualRegionCreated(bbox: ReviewedBBox): void {
+    if (this.isBusy()) {
+      return;
+    }
+    this.commitActiveRegionForm();
     const nextNum = this.regions().length + 1;
     const id = `manual_${nextNum.toString().padStart(3, '0')}`;
     const created: ReviewedRegion = {
@@ -824,6 +1139,9 @@ export class EditorShellComponent implements OnInit, OnDestroy {
   }
 
   applyRegionEdits(): void {
+    if (this.isBusy()) {
+      return;
+    }
     const sel = this.selection();
     if (!sel || sel.kind !== 'region') {
       return;
@@ -841,10 +1159,15 @@ export class EditorShellComponent implements OnInit, OnDestroy {
           : r,
       ),
     );
+    this.regionForm.markAsPristine();
+    this.formDirtySignal.set(false);
     this.showBanner('Cambio aplicado localmente. Pulsa «Guardar corrección».', 'ok');
   }
 
   toggleDeleteSelectedRegion(): void {
+    if (this.isBusy()) {
+      return;
+    }
     const sel = this.selection();
     if (!sel || sel.kind !== 'region') {
       return;
@@ -855,6 +1178,9 @@ export class EditorShellComponent implements OnInit, OnDestroy {
   }
 
   toggleDeleteSelectedPanel(): void {
+    if (this.isBusy()) {
+      return;
+    }
     const sel = this.selection();
     if (!sel || sel.kind !== 'panel') {
       return;
@@ -865,6 +1191,10 @@ export class EditorShellComponent implements OnInit, OnDestroy {
   }
 
   moveRegion(regionId: string, delta: number): void {
+    if (this.isBusy()) {
+      return;
+    }
+    this.commitActiveRegionForm();
     const ordered = this.sortedRegions();
     const index = ordered.findIndex((r) => r.id === regionId);
     const swapIndex = index + delta;
@@ -877,39 +1207,114 @@ export class EditorShellComponent implements OnInit, OnDestroy {
     this.regions.set(next.map((r, idx) => ({ ...r, reading_order: idx + 1 })));
   }
 
-  saveReview(): void {
+  saveReview(onSuccess?: () => void): void {
     const pageId = this.activePageId();
-    if (!pageId) {
+    if (!pageId || this.isBusy()) {
       return;
     }
-    if (this.selection()?.kind === 'region') {
-      this.applyRegionEdits();
-    }
+    this.commitActiveRegionForm();
+    const panelsSnapshot = this.panels();
+    const regionsSnapshot = this.regions();
+    const expectedVersion = this.reviewVersion();
+    const originRunId = this.activeRunId();
+    const targetLoadSeq = this.pageLoadReqSeq;
+    const targetSaveSeq = ++this.saveReqSeq;
+
     this.saving.set(true);
-    this.api
+    this.conflictState.set(null);
+    this.saveSub?.unsubscribe();
+    this.saveSub = this.api
       .savePageReview(pageId, {
-        expected_version: this.reviewVersion(),
-        processing_run_id: this.activeRunId(),
-        panels: this.panels(),
-        regions: this.regions(),
+        expected_version: expectedVersion,
+        processing_run_id: originRunId,
+        panels: panelsSnapshot,
+        regions: regionsSnapshot,
         notes: null,
         updated_by: 'studio-web',
       })
       .subscribe({
         next: (saved) => {
+          if (
+            targetSaveSeq !== this.saveReqSeq ||
+            targetLoadSeq !== this.pageLoadReqSeq ||
+            this.activePageId() !== pageId
+          ) {
+            return;
+          }
           this.saving.set(false);
           this.reviewVersion.set(saved.version);
+          this.baselineSnapshot.set(buildReviewSnapshot(panelsSnapshot, regionsSnapshot));
+          this.formDirtySignal.set(false);
+          this.conflictState.set(null);
           this.showBanner(`Corrección guardada (v${saved.version}).`, 'ok');
           const chId = this.activeChapterId();
           if (chId) {
-            this.api.listPages(chId).subscribe((res) => this.pages.set(res.items));
+            this.loadPages(chId, pageId, false);
           }
+          onSuccess?.();
         },
         error: (err) => {
+          if (
+            targetSaveSeq !== this.saveReqSeq ||
+            targetLoadSeq !== this.pageLoadReqSeq ||
+            this.activePageId() !== pageId
+          ) {
+            return;
+          }
           this.saving.set(false);
+          if (err instanceof HttpErrorResponse && err.status === 409) {
+            this.conflictState.set({
+              pageId,
+              message:
+                err.error?.error?.message ??
+                'La revisión cambió en el servidor. Tus cambios locales siguen intactos.',
+            });
+            return;
+          }
           this.handleHttpError(err);
         },
       });
+  }
+
+  resolveConflictReloadServer(): void {
+    const conflict = this.conflictState();
+    this.conflictState.set(null);
+    if (!conflict) {
+      return;
+    }
+    this.selectPage(conflict.pageId);
+  }
+
+  resolveConflictKeepLocal(): void {
+    const conflict = this.conflictState();
+    if (!conflict || this.activePageId() !== conflict.pageId || this.isBusy()) {
+      return;
+    }
+    this.saving.set(true);
+    const targetLoadSeq = this.pageLoadReqSeq;
+    const targetSaveSeq = ++this.saveReqSeq;
+    this.api.getPageReview(conflict.pageId).subscribe({
+      next: (latest) => {
+        if (
+          targetSaveSeq !== this.saveReqSeq ||
+          targetLoadSeq !== this.pageLoadReqSeq ||
+          this.activePageId() !== conflict.pageId
+        ) {
+          return;
+        }
+        this.reviewVersion.set(latest?.version ?? 0);
+        this.saving.set(false);
+        this.conflictState.set(null);
+        this.saveReview();
+      },
+      error: (err) => {
+        if (targetSaveSeq !== this.saveReqSeq) {
+          return;
+        }
+        this.saving.set(false);
+        this.handleHttpError(err);
+      },
+    });
   }
 
   submitProject(): void {
@@ -960,7 +1365,7 @@ export class EditorShellComponent implements OnInit, OnDestroy {
           `Importadas: ${res.pages_imported} · Omitidas: ${res.pages_skipped_existing} · Duplicadas: ${res.duplicates_detected}.`,
           'ok',
         );
-        this.loadPages(chapterId);
+        this.loadPages(chapterId, undefined, !this.isDirty());
       },
       error: (err) => this.handleHttpError(err),
     });
@@ -999,13 +1404,27 @@ export class EditorShellComponent implements OnInit, OnDestroy {
     if (!chapterId) {
       return;
     }
+    this.jobsSub?.unsubscribe();
+    const seq = ++this.jobsReqSeq;
     const hadActive = this.jobs().some((j) => j.status === 'pending' || j.status === 'running');
-    this.api.listJobs(chapterId).subscribe({
+    this.jobsSub = this.api.listJobs(chapterId).subscribe({
       next: (res) => {
+        if (seq !== this.jobsReqSeq || this.activeChapterId() !== chapterId) {
+          return;
+        }
         this.jobs.set(res.items);
         const nowActive = res.items.some((j) => j.status === 'pending' || j.status === 'running');
         if (reloadPagesOnFinish && hadActive && !nowActive) {
-          this.loadPages(chapterId, this.activePageId() ?? undefined);
+          if (this.isDirty()) {
+            this.newerRunAvailable.set(true);
+            this.showBanner(
+              'El trabajo finalizó. Tus cambios locales sin guardar se conservaron intactos.',
+              'ok',
+            );
+            this.loadPages(chapterId, this.activePageId() ?? undefined, false);
+          } else {
+            this.loadPages(chapterId, this.activePageId() ?? undefined, true);
+          }
         }
       },
       error: (err) => this.handleHttpError(err),
@@ -1074,6 +1493,8 @@ export class EditorShellComponent implements OnInit, OnDestroy {
   }
 
   private clearEditor(): void {
+    this.pageLoadReqSeq++;
+    this.loadingPage.set(false);
     this.activePageId.set(null);
     this.activeImageUrl.set(null);
     this.activeImageWidth.set(0);
@@ -1084,6 +1505,11 @@ export class EditorShellComponent implements OnInit, OnDestroy {
     this.dialogues.set([]);
     this.selection.set(null);
     this.reviewVersion.set(0);
+    this.baselineSnapshot.set(buildReviewSnapshot([], []));
+    this.formDirtySignal.set(false);
+    this.regionForm.markAsPristine();
+    this.conflictState.set(null);
+    this.newerRunAvailable.set(false);
   }
 
   private showBanner(message: string, kind: 'ok' | 'error'): void {

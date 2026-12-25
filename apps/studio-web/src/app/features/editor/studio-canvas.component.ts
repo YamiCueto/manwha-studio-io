@@ -63,6 +63,7 @@ export class StudioCanvasComponent implements AfterViewInit, OnChanges, OnDestro
   @Input() tool: CanvasTool = 'select';
   @Input() zoom = 1;
   @Input() fitTrigger = 0;
+  @Input() disabled = false;
 
   @Output() selectionChange = new EventEmitter<CanvasSelection | null>();
   @Output() zoomChange = new EventEmitter<number>();
@@ -130,10 +131,15 @@ export class StudioCanvasComponent implements AfterViewInit, OnChanges, OnDestro
     if (!this.stage) {
       return;
     }
-    if (changes['tool']) {
-      this.stage.draggable(this.tool === 'pan');
-      this.hostRef.nativeElement.style.cursor =
-        this.tool === 'pan' ? 'grab' : this.tool === 'draw' ? 'crosshair' : 'default';
+    if (changes['tool'] || changes['disabled']) {
+      this.stage.draggable(!this.disabled && this.tool === 'pan');
+      this.hostRef.nativeElement.style.cursor = this.disabled
+        ? 'wait'
+        : this.tool === 'pan'
+          ? 'grab'
+          : this.tool === 'draw'
+            ? 'crosshair'
+            : 'default';
     }
     if (changes['imageUrl']) {
       this.syncImage();
@@ -150,7 +156,8 @@ export class StudioCanvasComponent implements AfterViewInit, OnChanges, OnDestro
       changes['regions'] ||
       changes['dialogues'] ||
       changes['selection'] ||
-      changes['tool']
+      changes['tool'] ||
+      changes['disabled']
     ) {
       this.renderOverlays();
     }
@@ -187,6 +194,9 @@ export class StudioCanvasComponent implements AfterViewInit, OnChanges, OnDestro
     });
 
     stage.on('mousedown touchstart', (event) => {
+      if (this.disabled) {
+        return;
+      }
       if (this.tool === 'draw' && this.imageWidth > 0 && this.imageHeight > 0) {
         const pointer = stage.getPointerPosition();
         if (!pointer) {
@@ -364,7 +374,7 @@ export class StudioCanvasComponent implements AfterViewInit, OnChanges, OnDestro
     const layer = this.overlayLayer;
     layer.destroyChildren();
     this.nodeMap.clear();
-    const canEdit = this.tool === 'select';
+    const canEdit = !this.disabled && this.tool === 'select';
 
     for (const panel of this.panels) {
       if (panel.deleted) {

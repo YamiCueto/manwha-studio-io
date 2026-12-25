@@ -13,6 +13,8 @@ New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 
 $PythonExe = Join-Path $RepoRoot ".venv\Scripts\python.exe"
 $WebRoot = Join-Path $RepoRoot "apps\studio-web"
+$env:STUDIO_API_HOST = $ApiHost
+$env:STUDIO_API_PORT = "$ApiPort"
 
 $ApiProc = Start-Process -FilePath $PythonExe `
     -ArgumentList @("-m", "manhwa_ocr.interfaces.api") `
