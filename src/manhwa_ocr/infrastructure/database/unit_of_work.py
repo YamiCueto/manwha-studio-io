@@ -4,6 +4,10 @@ from types import TracebackType
 
 from sqlalchemy.orm import Session, sessionmaker
 
+from manhwa_ocr.infrastructure.database.batch_repositories import (
+    SqlAlchemyBatchJobRepository,
+    SqlAlchemyChapterPageRepository,
+)
 from manhwa_ocr.infrastructure.database.repositories import (
     SqlAlchemyArtifactRepository,
     SqlAlchemyChapterRepository,
@@ -25,6 +29,8 @@ class SqlAlchemyUnitOfWork:
         self.source_images = SqlAlchemySourceImageRepository(self._session)
         self.runs = SqlAlchemyProcessingRunRepository(self._session)
         self.artifacts = SqlAlchemyArtifactRepository(self._session)
+        self.chapter_pages = SqlAlchemyChapterPageRepository(self._session)
+        self.batch_jobs = SqlAlchemyBatchJobRepository(self._session)
         return self
 
     def __exit__(

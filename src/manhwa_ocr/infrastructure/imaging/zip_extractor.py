@@ -1,0 +1,118 @@
+from __future__ import annotations
+
+import stat
+import zipfile
+from pathlib import Path, PurePosixPath
+
+from manhwa_ocr.domain.models import InvalidImageError, ZipSecurityLimits, natural_sort_key
+
+_ALLOWED_EXTENSIONS: frozenset[str] = frozenset({".png", ".jpg", ".jpeg", ".webp"})
+
+
+def _is_symlink(info: zipfile.ZipInfo) -> bool:
+    mode = info.external_attr >> 16
+    return stat.S_ISLNK(mode)
+
+
+def _validate_member_name(name: str) -> PurePosixPath:
+    if "\x00" in name:
+        raise InvalidImageError(f"ZIP entry contains null byte: {name!r}")
+    normalized = name.replace("\\", "/")
+    if len(normalized) >= 2 and normalized[1] == ":" and normalized[0].isalpha():
+        raise InvalidImageError(f"ZIP entry uses drive letter path: {name}")
+    posix = PurePosixPath(normalized)
+    if posix.is_absolute() or normalized.startswith("/"):
+        raise InvalidImageError(f"ZIP entry uses absolute path: {name}")
+    if ".." in posix.parts:
+        raise InvalidImageError(f"ZIP entry escapes extraction root: {name}")
+    return posix
+
+
+class SafeZipArchiveExtractor:
+    def extract_images(
+        self,
+        zip_path: Path,
+        target_dir: Path,
+        limits: ZipSecurityLimits,
+    ) -> list[Path]:
+        if not zip_path.exists() or not zip_path.is_file():
+            raise InvalidImageError(f"ZIP archive does not exist: {zip_path}")
+
+        target_resolved = target_dir.expanduser().resolve()
+        target_resolved.mkdir(parents=True, exist_ok=True)
+
+        try:
+            with zipfile.ZipFile(zip_path, "r") as archive:
+                infos = archive.infolist()
+                image_entries: list[tuple[zipfile.ZipInfo, PurePosixPath]] = []
+                total_expanded = 0
+
+                for info in infos:
+                    if _is_symlink(info):
+                        raise InvalidImageError(
+                            f"ZIP archive contains symlink entry: {info.filename}"
+                        )
+                    posix = _validate_member_name(info.filename)
+                    if info.is_dir():
+                        continue
+                    if posix.suffix.lower() not in _ALLOWED_EXTENSIONS:
+                        continue
+                    if info.file_size < 0 or info.compress_size < 0:
+                        raise InvalidImageError(
+                            f"Invalid size metadata in ZIP entry: {info.filename}"
+                        )
+                    if info.file_size > limits.max_file_bytes:
+                        raise InvalidImageError(
+                            f"ZIP entry '{info.filename}' exceeds max_file_bytes "
+                            f"({limits.max_file_bytes})."
+                        )
+                    if info.file_size > 0 and info.compress_size == 0:
+                        raise InvalidImageError(
+                            f"Suspicious compression metadata in ZIP entry: {info.filename}"
+                        )
+                    if info.compress_size > 0:
+                        ratio = info.file_size / float(info.compress_size)
+                        if ratio > limits.max_compression_ratio:
+                            raise InvalidImageError(
+                                f"ZIP entry '{info.filename}' exceeds max_compression_ratio "
+                                f"({limits.max_compression_ratio})."
+                            )
+                    total_expanded += info.file_size
+                    if total_expanded > limits.max_total_bytes:
+                        raise InvalidImageError(
+                            f"ZIP archive exceeds max_total_bytes ({limits.max_total_bytes})."
+                        )
+                    image_entries.append((info, posix))
+                    if len(image_entries) > limits.max_files:
+                        raise InvalidImageError(
+                            f"ZIP archive exceeds max_files ({limits.max_files})."
+                        )
+
+                image_entries.sort(key=lambda pair: natural_sort_key(pair[1].as_posix()))
+                extracted_paths: list[Path] = []
+                for info, posix in image_entries:
+                    dest = (target_resolved / Path(*posix.parts)).resolve()
+                    try:
+                        dest.relative_to(target_resolved)
+                    except ValueError as exc:
+                        raise InvalidImageError(
+                            f"ZIP entry escapes extraction root: {info.filename}"
+                        ) from exc
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    written = 0
+                    with archive.open(info, "r") as src, dest.open("wb") as dst:
+                        while chunk := src.read(65536):
+                            written += len(chunk)
+                            if written > limits.max_file_bytes:
+                                raise InvalidImageError(
+                                    f"Expanded ZIP entry '{info.filename}' exceeded limit."
+                                )
+                            dst.write(chunk)
+                    extracted_paths.append(dest)
+                return extracted_paths
+        except InvalidImageError:
+            raise
+        except (zipfile.BadZipFile, OSError, RuntimeError) as exc:
+            raise InvalidImageError(
+                f"Invalid or unreadable ZIP archive '{zip_path}': {exc}"
+            ) from exc

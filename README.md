@@ -1,6 +1,6 @@
-# Manhwa Studio IO — `manhwa-ocr` (Sprint 1.1)
+# Manhwa Studio IO — `manhwa-ocr` (Sprint 02)
 
-Plataforma local para extracción OCR (`PaddleOCR 3.x / PP-OCRv5` CPU), segmentación clásica de viñetas (`OpenCV + NumPy`), detección heurística provisional de globos y persistencia relacional híbrida opcional en MariaDB `10.4` (`SQLAlchemy 2.x + Alembic`).
+Plataforma local para OCR (`PaddleOCR 3.x / PP-OCRv5` CPU), segmentación clásica de viñetas (`OpenCV + NumPy`), importación multipágina segura, cola persistente y procesamiento por lotes de capítulos con MariaDB `10.4` (`SQLAlchemy 2.x + Alembic`).
 
 ## Instalación reproducible (`.venv` Python 3.12)
 
@@ -13,59 +13,50 @@ uv venv .venv --python 3.12 --seed
 .\.venv\Scripts\python.exe -m pip check
 ```
 
-## Configuración de base de datos (opcional)
-
-1. Revisar y ejecutar manualmente (tras autorizar y asegurar el firewall) los scripts bajo `scripts/sql/`:
-   - `scripts/sql/provision_databases.sql`
-   - `scripts/sql/provision_users.template.sql` (reemplazar placeholders localmente; no commitear contraseñas reales).
-2. Copiar `.env.example` a `.env` (y `.env.test` para pruebas sobre `manhwa_studio_test`). Ambos archivos están excluidos en `.gitignore`.
-3. Ejecutar migraciones sobre el esquema objetivo con usuario migrador (nunca `root`):
-
-```powershell
-.\.venv\Scripts\python.exe -m alembic upgrade head
-```
-
 ## Uso por CLI
 
-### Modo standalone (sin MariaDB)
+### Procesamiento individual (sin MariaDB)
 
 ```powershell
 .\.venv\Scripts\python.exe -m manhwa_ocr extract --input "workspace/input/sample.webp" --lang korean --output "workspace/output" --offline
 .\.venv\Scripts\python.exe -m manhwa_ocr segment --input "workspace/input/panel.webp" --output "workspace/output" --reading-order ltr --detect-dialogue --offline
-.\.venv\Scripts\python.exe -m manhwa_ocr segment --input "workspace/input/panel.webp" --output "workspace/output" --reading-order ltr --detect-dialogue --ocr --lang es --offline
+.\.venv\Scripts\python.exe -m manhwa_ocr segment --input "workspace/input/panel.webp" --output "workspace/output" --detect-dialogue --ocr --lang es --offline
 ```
 
-Salidas aisladas por UUID (`runs/<run_id>/`):
-
-```text
-workspace/output/runs/<run_id>/
-├── <stem>.segmentation.json
-├── <stem>.annotated.png
-└── panels/
-    └── panel_001.png
-```
-
-### Modo catálogo + persistencia híbrida (`--persist-db`)
+### Procesamiento de capítulos (MariaDB + `STORAGE_ROOT`)
 
 ```powershell
 .\.venv\Scripts\python.exe -m manhwa_ocr project create --name "Mi Obra" --slug "mi-obra"
-.\.venv\Scripts\python.exe -m manhwa_ocr project list
 .\.venv\Scripts\python.exe -m manhwa_ocr chapter create --project-id <project_uuid> --number "001" --title "Inicio"
-.\.venv\Scripts\python.exe -m manhwa_ocr chapter list --project-id <project_uuid>
-.\.venv\Scripts\python.exe -m manhwa_ocr image register --chapter-id <chapter_uuid> --input "workspace/input/page.webp"
-.\.venv\Scripts\python.exe -m manhwa_ocr runs list --image-id <image_uuid>
-.\.venv\Scripts\python.exe -m manhwa_ocr segment --input "workspace/input/page.webp" --output "workspace" --detect-dialogue --ocr --lang es --offline --persist-db --project-id <project_uuid> --chapter-id <chapter_uuid>
+
+.\.venv\Scripts\python.exe -m manhwa_ocr chapter import --project-id <project_uuid> --chapter-id <chapter_uuid> --dir "ruta/al/capitulo"
+.\.venv\Scripts\python.exe -m manhwa_ocr chapter import --project-id <project_uuid> --chapter-id <chapter_uuid> --zip "ruta/al/capitulo.zip"
+.\.venv\Scripts\python.exe -m manhwa_ocr chapter import --project-id <project_uuid> --chapter-id <chapter_uuid> --files "1.webp" "2.webp" "10.webp"
+
+.\.venv\Scripts\python.exe -m manhwa_ocr chapter pages --chapter-id <chapter_uuid>
+.\.venv\Scripts\python.exe -m manhwa_ocr chapter status --chapter-id <chapter_uuid>
+
+.\.venv\Scripts\python.exe -m manhwa_ocr chapter process --project-id <project_uuid> --chapter-id <chapter_uuid> --mode segment_dialogue_ocr --lang es --reading-order ltr --offline
+
+.\.venv\Scripts\python.exe -m manhwa_ocr job list --chapter-id <chapter_uuid>
+.\.venv\Scripts\python.exe -m manhwa_ocr job status --job-id <job_uuid>
+.\.venv\Scripts\python.exe -m manhwa_ocr job cancel --job-id <job_uuid>
+.\.venv\Scripts\python.exe -m manhwa_ocr job resume --job-id <job_uuid>
+.\.venv\Scripts\python.exe -m manhwa_ocr job retry --job-id <job_uuid>
+
+.\.venv\Scripts\python.exe -m manhwa_ocr chapter export --chapter-id <chapter_uuid> --job-id <job_uuid>
 ```
 
-## Pruebas, benchmarks y calidad
+Modos válidos para `chapter process --mode`: `ocr_only`, `segment_only`, `segment_ocr`, `segment_dialogue_ocr`.
+
+## Pruebas, benchmark y calidad
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest tests/unit -v
-.\.venv\Scripts\python.exe -m pytest tests/integration -m "integration and not mariadb" -v
-.\.venv\Scripts\python.exe -m pytest tests/integration -m mariadb -v
+.\.venv\Scripts\python.exe -m pytest tests/integration -v
 .\.venv\Scripts\python.exe -m ruff check src tests scripts migrations
-.\.venv\Scripts\python.exe scripts/measure_segmentation_baseline.py
-.\.venv\Scripts\python.exe scripts/measure_independent_segmentation.py
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe scripts/benchmark_sprint2_batch.py
 ```
 
 ## Documentación
@@ -76,7 +67,9 @@ workspace/output/runs/<run_id>/
 - [docs/ADR-002-PANEL-SEGMENTATION.md](docs/ADR-002-PANEL-SEGMENTATION.md)
 - [docs/ADR-003-RELATIONAL-PERSISTENCE.md](docs/ADR-003-RELATIONAL-PERSISTENCE.md)
 - [docs/ADR-004-EXECUTION-IDENTITY.md](docs/ADR-004-EXECUTION-IDENTITY.md)
+- [docs/ADR-005-BATCH-PROCESSING.md](docs/ADR-005-BATCH-PROCESSING.md)
 - [docs/SPRINT_00_REPORT.md](docs/SPRINT_00_REPORT.md)
 - [docs/SPRINT_00_1_REPORT.md](docs/SPRINT_00_1_REPORT.md)
 - [docs/SPRINT_01_REPORT.md](docs/SPRINT_01_REPORT.md)
 - [docs/SPRINT_01_1_REPORT.md](docs/SPRINT_01_1_REPORT.md)
+- [docs/SPRINT_02_REPORT.md](docs/SPRINT_02_REPORT.md)

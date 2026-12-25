@@ -95,6 +95,8 @@ class UnitOfWork(Protocol):
     source_images: SourceImageRepository
     runs: ProcessingRunRepository
     artifacts: ArtifactRepository
+    chapter_pages: object
+    batch_jobs: object
 
     def __enter__(self) -> UnitOfWork: ...
 

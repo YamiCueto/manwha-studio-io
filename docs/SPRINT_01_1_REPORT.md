@@ -31,8 +31,8 @@
 - **Configuración de red**: `bind_address=NULL` (escucha en `::` puerto `3306`), `skip_networking=0`, `have_ssl=DISABLED`.
 - **Charset/Collation de servidor**: `utf8mb4` / `utf8mb4_general_ci` (las bases `manhwa_studio` y `manhwa_studio_test` se crearán con `utf8mb4_unicode_ci`).
 - **Firewall de Windows**: detectadas **2 reglas Inbound `Allow` en perfil `Public` para `mysqld`** — el aislamiento de red **NO está garantizado**.
-- **Bases preexistentes (intactas, no tocadas)**: `cfa_migration_test`, `cfa_tickets`, `cfa_tickets_test`, `u687381347_juridicos`, `phpmyadmin`, `test`, más esquemas de sistema.
-- **Usuarios preexistentes (intactos, sin exponer hashes ni contraseñas)**: `root` en `127.0.0.1`/`::1`/`localhost`, `cfa_app_user` en `%`/`localhost`, `u687381347_root` en `127.0.0.1`/`localhost`, `pma` en `localhost`.
+- **Bases preexistentes (intactas, no tocadas — nombres anonimizados)**: `<external_db_1>`, `<external_db_2>`, `<external_db_3>`, `<external_db_4>`, `phpmyadmin`, `test`, más esquemas de sistema.
+- **Usuarios preexistentes (intactos, sin exponer hashes ni contraseñas — nombres anonimizados)**: `root` en `127.0.0.1`/`::1`/`localhost`, `<external_user_1>` en `%`/`localhost`, `<external_user_2>` en `127.0.0.1`/`localhost`, `pma` en `localhost`.
 
 ## 3. Comparación con Sprint 01 y benchmark independiente (16 fixtures nuevos, detector congelado)
 
@@ -71,7 +71,10 @@ Detector **congelado** (sin ajustes tras ver resultados):
 3. **Viñetas superpuestas / insertadas** (`R=0.5000`): la consolidación suprime cajas contenidas dentro de una viñeta con borde claro.
 4. **Globos con contorno discontinuo**: `R=1.0000` pero menor precisión (`0.6667`) por artefactos de cierre morfológico en fondos complejos.
 
-## 4. Pruebas, migración offline y calidad
+## 4. Pruebas, migración offline y calidad *(Evidencia histórica previa al cierre de MariaDB)*
+
+> [!NOTE]
+> Las salidas de esta sección corresponden a la corrida intermedia previa a la autorización de MariaDB. La corrida final verificada (`65 passed in 59.91s`, sin omisiones) se documenta en la sección 6.
 
 - `pytest tests/unit -v`: **48 passed in 0.86s** (cero warnings; incluye las 3 nuevas pruebas de cierre: guarda fail-closed, `STORAGE_ROOT` entre `cwd` distintos y bloqueo de path traversal).
 - `pytest tests/integration -m "integration and not mariadb" -v`: **13 passed, 4 deselected in 56.72s** (cero warnings).
@@ -82,7 +85,7 @@ Detector **congelado** (sin ajustes tras ver resultados):
 - `alembic downgrade 0001_initial_schema:base --sql` → `docs/evidence/sprint-01-1/migrations/downgrade_base.sql`.
 - Auditoría `.gitignore`: `0` archivos de código/pruebas/scripts/docs/migraciones excluidos accidentalmente.
 
-## 4.1 Correcciones de cierre de auditoría (sobre `612c532`)
+## 4.1 Correcciones de cierre de auditoría (sobre `612c532`) *(Evidencia histórica previa al aislamiento)*
 
 1. **Pruebas reales MariaDB (`tests/integration/test_mariadb_integration.py`)**:
    - Eliminada la prueba insuficiente `add + rollback` sin `flush()`.
@@ -114,7 +117,7 @@ Detector **congelado** (sin ajustes tras ver resultados):
 ## 5. ComfyUI y MariaDB
 
 - **ComfyUI**: `C:\LLM\ComfyUI_windows_portable`, versión `0.37.0`, `127.0.0.1:8188` (`Listen`, PID `39832`) intacto.
-- **MariaDB**: servicio `mysql` (`10.4.32-MariaDB`, PID `36496`), aislado en `127.0.0.1:3306` (`@@bind_address = 127.0.0.1`). Bases ajenas (`cfa_migration_test`, `cfa_tickets`, `cfa_tickets_test`, `u687381347_juridicos`) intactas. Credenciales `root` sin cambios. Firewall sin cambios.
+- **MariaDB**: servicio `mysql` (`10.4.32-MariaDB`, PID `36496`), aislado en `127.0.0.1:3306` (`@@bind_address = 127.0.0.1`). Bases ajenas (`<external_db_1>`..`<external_db_4>`) intactas. Credenciales `root` sin cambios. Firewall sin cambios.
 
 ## 6. Evidencia de cierre MariaDB (sin secretos)
 
@@ -124,8 +127,8 @@ Detector **congelado** (sin ajustes tras ver resultados):
 - `pip check` → **`No broken requirements found.`**.
 - `git check-ignore -v .env .env.test` → ambos archivos ignorados por `.gitignore`.
 
-## 7. Recomendaciones para Sprint 02
+## 7. Recomendaciones para Sprint 02 *(Histórico — cerrado en Sprint 01.1)*
 
-1. Cerrar primero la verificación en vivo sobre `manhwa_studio_test` para pasar Gates C/G/J a `PASS`.
+1. ~~Cerrar primero la verificación en vivo sobre `manhwa_studio_test`~~ (completado en sección 6).
 2. Evaluar detector de viñetas híbrido (líneas diagonales / Hough + detección opcional basada en aprendizaje) detrás de `PanelDetector` para resolver separadores irregulares, globos cruzando bordes y viñetas insertadas.
 3. Avanzar al editor/API de revisión humana sobre el contrato relacional + `runs/<run_id>/`.

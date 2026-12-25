@@ -38,10 +38,10 @@
     "live_pre_ddl_guard_blocked_downgrade_on_manhwa_studio": true,
     "manhwa_studio_tables_unchanged_after_blocked_downgrade": true,
     "other_databases_untouched": [
-      "cfa_migration_test",
-      "cfa_tickets",
-      "cfa_tickets_test",
-      "u687381347_juridicos"
+      "<external_db_1>",
+      "<external_db_2>",
+      "<external_db_3>",
+      "<external_db_4>"
     ]
   },
   "storage_root": "C:\\LLM\\projects\\manhwa-studio-io\\workspace",

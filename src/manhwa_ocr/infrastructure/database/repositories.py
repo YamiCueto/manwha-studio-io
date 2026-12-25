@@ -38,9 +38,13 @@ from manhwa_ocr.infrastructure.database.mappers import (
 from manhwa_ocr.infrastructure.database.orm import (
     ArtifactOrm,
     ChapterOrm,
+    DialogueCandidateOrm,
+    PanelOrm,
     ProcessingRunOrm,
     ProjectOrm,
     SourceImageOrm,
+    TextAssociationOrm,
+    TextRegionOrm,
 )
 
 
@@ -203,6 +207,89 @@ class SqlAlchemyProcessingRunRepository:
             .order_by(ProcessingRunOrm.created_at.desc())
         )
         return [run_from_orm(row) for row in self._session.scalars(stmt).all()]
+
+    def get_run_snapshot(self, run_id: UUID) -> dict[str, list[dict[str, object]]]:
+        rid = str(run_id)
+        panels = self._session.scalars(
+            select(PanelOrm).where(PanelOrm.run_id == rid).order_by(PanelOrm.reading_order.asc())
+        ).all()
+        regions = self._session.scalars(
+            select(TextRegionOrm)
+            .where(TextRegionOrm.run_id == rid)
+            .order_by(TextRegionOrm.reading_order.asc())
+        ).all()
+        dialogues = self._session.scalars(
+            select(DialogueCandidateOrm)
+            .where(DialogueCandidateOrm.run_id == rid)
+            .order_by(DialogueCandidateOrm.local_id.asc())
+        ).all()
+        assocs = self._session.scalars(
+            select(TextAssociationOrm)
+            .where(TextAssociationOrm.run_id == rid)
+            .order_by(TextAssociationOrm.reading_order.asc())
+        ).all()
+        return {
+            "panels": [
+                {
+                    "id": p.id,
+                    "local_id": p.local_id,
+                    "reading_order": p.reading_order,
+                    "bbox": {"x1": p.x1, "y1": p.y1, "x2": p.x2, "y2": p.y2},
+                    "confidence": p.confidence,
+                    "detection_method": p.detection_method,
+                    "has_clear_border": bool(p.has_clear_border),
+                    "requires_review": bool(p.requires_review),
+                    "crop_relative_path": p.crop_relative_path,
+                }
+                for p in panels
+            ],
+            "text_regions": [
+                {
+                    "id": r.id,
+                    "local_id": r.local_id,
+                    "reading_order": r.reading_order,
+                    "text": r.text,
+                    "confidence": r.confidence,
+                    "polygon": json.loads(r.polygon_json),
+                    "type": r.region_type,
+                    "speaker_id": r.speaker_id,
+                    "requires_review": bool(r.requires_review),
+                }
+                for r in regions
+            ],
+            "dialogue_candidates": [
+                {
+                    "id": d.id,
+                    "local_id": d.local_id,
+                    "panel_id": d.panel_id,
+                    "kind": d.kind,
+                    "bbox": {"x1": d.x1, "y1": d.y1, "x2": d.x2, "y2": d.y2},
+                    "confidence": d.confidence,
+                    "detection_method": d.detection_method,
+                    "requires_review": bool(d.requires_review),
+                }
+                for d in dialogues
+            ],
+            "text_associations": [
+                {
+                    "id": a.id,
+                    "text_region_id": a.text_region_id,
+                    "panel_id": a.panel_id,
+                    "dialogue_candidate_id": a.dialogue_candidate_id,
+                    "status": a.status,
+                    "reading_order": a.reading_order,
+                    "overlap_ratio": a.overlap_ratio,
+                    "global_bbox": {
+                        "x1": a.global_x1,
+                        "y1": a.global_y1,
+                        "x2": a.global_x2,
+                        "y2": a.global_y2,
+                    },
+                    "requires_review": bool(a.requires_review),
+                }
+                for a in assocs
+            ],
+        }
 
 
 class SqlAlchemyArtifactRepository:

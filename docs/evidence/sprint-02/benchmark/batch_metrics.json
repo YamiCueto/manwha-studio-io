@@ -1,0 +1,47 @@
+{
+  "database": "manhwa_studio_test",
+  "benchmarks": [
+    {
+      "mode": "segment_only",
+      "pages": 5,
+      "status": "completed",
+      "total_time_ms": 502,
+      "avg_page_ms": 100.4,
+      "peak_python_tracked_mb": 8.68,
+      "peak_rss_mb": 105.92,
+      "disk_bytes": 214682
+    },
+    {
+      "mode": "segment_only",
+      "pages": 10,
+      "status": "completed",
+      "total_time_ms": 868,
+      "avg_page_ms": 86.8,
+      "peak_python_tracked_mb": 8.19,
+      "peak_rss_mb": 109.95,
+      "disk_bytes": 429870
+    },
+    {
+      "mode": "segment_only",
+      "pages": 20,
+      "status": "completed",
+      "total_time_ms": 1718,
+      "avg_page_ms": 85.9,
+      "peak_python_tracked_mb": 8.21,
+      "peak_rss_mb": 109.98,
+      "disk_bytes": 861938
+    },
+    {
+      "mode": "segment_dialogue_ocr_reused_engine",
+      "pages": 5,
+      "ocr_engine_instances": 1,
+      "ocr_init_wrapper_ms": 0,
+      "status": "completed",
+      "total_time_ms": 28911,
+      "avg_page_ms": 5782.2,
+      "peak_python_tracked_mb": 125.96,
+      "peak_rss_mb": 649.2,
+      "disk_bytes": 228185
+    }
+  ]
+}

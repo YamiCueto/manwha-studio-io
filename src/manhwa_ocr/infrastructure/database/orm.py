@@ -290,3 +290,115 @@ class ArtifactOrm(Base):
     size_bytes: Mapped[int] = mapped_column(BigInteger, nullable=False)
     mime_type: Mapped[str | None] = mapped_column(String(128), nullable=True)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime, nullable=False)
+
+
+class ChapterPageOrm(Base):
+    __tablename__ = "chapter_pages"
+    __table_args__ = (
+        UniqueConstraint("chapter_id", "page_number", name="uq_chapter_pages_chapter_num"),
+        CheckConstraint("page_number >= 1", name="ck_chapter_pages_num_pos"),
+        CheckConstraint(
+            "source_kind IN ('directory', 'zip', 'files')", name="ck_chapter_pages_source_kind"
+        ),
+        Index("ix_chapter_pages_chapter_id", "chapter_id"),
+        Index("ix_chapter_pages_source_image_id", "source_image_id"),
+        _TABLE_ARGS_BASE,
+    )
+
+    id: Mapped[str] = mapped_column(UuidColumn, primary_key=True)
+    chapter_id: Mapped[str] = mapped_column(
+        UuidColumn, ForeignKey("chapters.id", ondelete="RESTRICT"), nullable=False
+    )
+    source_image_id: Mapped[str] = mapped_column(
+        UuidColumn, ForeignKey("source_images.id", ondelete="RESTRICT"), nullable=False
+    )
+    page_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    original_filename: Mapped[str] = mapped_column(String(255), nullable=False)
+    source_kind: Mapped[str] = mapped_column(String(32), nullable=False)
+    is_duplicate: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, nullable=False)
+
+
+class BatchJobOrm(Base):
+    __tablename__ = "batch_jobs"
+    __table_args__ = (
+        CheckConstraint(
+            "mode IN ('ocr_only', 'segment_only', 'segment_ocr', 'segment_dialogue_ocr')",
+            name="ck_batch_jobs_mode",
+        ),
+        CheckConstraint(
+            "status IN ('pending', 'running', 'completed', 'partial', 'failed', "
+            "'cancelled', 'interrupted')",
+            name="ck_batch_jobs_status",
+        ),
+        CheckConstraint("total_pages >= 0", name="ck_batch_jobs_total_nonneg"),
+        CheckConstraint("processed_pages >= 0", name="ck_batch_jobs_proc_nonneg"),
+        CheckConstraint("succeeded_pages >= 0", name="ck_batch_jobs_ok_nonneg"),
+        CheckConstraint("failed_pages >= 0", name="ck_batch_jobs_fail_nonneg"),
+        Index("ix_batch_jobs_chapter_id", "chapter_id"),
+        Index("ix_batch_jobs_status", "status"),
+        Index("ix_batch_jobs_created_at", "created_at"),
+        _TABLE_ARGS_BASE,
+    )
+
+    id: Mapped[str] = mapped_column(UuidColumn, primary_key=True)
+    project_id: Mapped[str] = mapped_column(
+        UuidColumn, ForeignKey("projects.id", ondelete="RESTRICT"), nullable=False
+    )
+    chapter_id: Mapped[str] = mapped_column(
+        UuidColumn, ForeignKey("chapters.id", ondelete="RESTRICT"), nullable=False
+    )
+    mode: Mapped[str] = mapped_column(String(32), nullable=False)
+    status: Mapped[str] = mapped_column(String(32), nullable=False)
+    config_json: Mapped[str] = mapped_column(JsonTextColumn, nullable=False)
+    total_pages: Mapped[int] = mapped_column(Integer, nullable=False)
+    processed_pages: Mapped[int] = mapped_column(Integer, nullable=False)
+    succeeded_pages: Mapped[int] = mapped_column(Integer, nullable=False)
+    failed_pages: Mapped[int] = mapped_column(Integer, nullable=False)
+    cancel_requested: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    worker_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    error_message: Mapped[str | None] = mapped_column(Text(), nullable=True)
+    started_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
+    duration_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(UtcDateTime, nullable=False)
+
+
+class BatchJobItemOrm(Base):
+    __tablename__ = "batch_job_items"
+    __table_args__ = (
+        UniqueConstraint("job_id", "chapter_page_id", name="uq_batch_items_job_page"),
+        CheckConstraint("page_number >= 1", name="ck_batch_items_page_pos"),
+        CheckConstraint("attempts >= 0", name="ck_batch_items_attempts_nonneg"),
+        CheckConstraint(
+            "status IN ('pending', 'running', 'completed', 'failed', 'cancelled', 'interrupted')",
+            name="ck_batch_items_status",
+        ),
+        Index("ix_batch_items_job_status_page", "job_id", "status", "page_number"),
+        Index("ix_batch_items_run_id", "processing_run_id"),
+        _TABLE_ARGS_BASE,
+    )
+
+    id: Mapped[str] = mapped_column(UuidColumn, primary_key=True)
+    job_id: Mapped[str] = mapped_column(
+        UuidColumn, ForeignKey("batch_jobs.id", ondelete="CASCADE"), nullable=False
+    )
+    chapter_page_id: Mapped[str] = mapped_column(
+        UuidColumn, ForeignKey("chapter_pages.id", ondelete="RESTRICT"), nullable=False
+    )
+    source_image_id: Mapped[str] = mapped_column(
+        UuidColumn, ForeignKey("source_images.id", ondelete="RESTRICT"), nullable=False
+    )
+    page_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    status: Mapped[str] = mapped_column(String(32), nullable=False)
+    attempts: Mapped[int] = mapped_column(Integer, nullable=False)
+    processing_run_id: Mapped[str | None] = mapped_column(
+        UuidColumn, ForeignKey("processing_runs.id", ondelete="SET NULL"), nullable=True
+    )
+    worker_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    started_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
+    duration_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    error_message: Mapped[str | None] = mapped_column(Text(), nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(UtcDateTime, nullable=False)

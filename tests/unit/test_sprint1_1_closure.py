@@ -19,7 +19,7 @@ from manhwa_ocr.infrastructure.persistence import (
 def test_destructive_migration_guard_blocks_non_test_schemas() -> None:
     assert_destructive_migration_allowed(ALLOWED_TEST_DB_NAME)
 
-    for bad_db in (None, "", "manhwa_studio", "cfa_tickets", "mysql", "MANHWA_STUDIO"):
+    for bad_db in (None, "", "manhwa_studio", "other_project_db", "mysql", "MANHWA_STUDIO"):
         with pytest.raises(RuntimeError, match="fail-closed"):
             assert_destructive_migration_allowed(bad_db)
 
