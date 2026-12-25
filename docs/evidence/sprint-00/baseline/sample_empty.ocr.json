@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "source": {
+    "filename": "sample_empty.png",
+    "width": 800,
+    "height": 600
+  },
+  "engine": {
+    "name": "PaddleOCR",
+    "model": "PP-OCRv5",
+    "device": "cpu",
+    "language": "en"
+  },
+  "regions": [
+    {
+      "id": "region_001",
+      "text": "C",
+      "confidence": 0.3662,
+      "polygon": [
+        [
+          264,
+          83
+        ],
+        [
+          462,
+          180
+        ],
+        [
+          368,
+          366
+        ],
+        [
+          170,
+          269
+        ]
+      ],
+      "reading_order": 1,
+      "type": "unclassified",
+      "speaker_id": null,
+      "requires_review": true
+    }
+  ],
+  "metrics": {
+    "processing_time_ms": 4221,
+    "regions_detected": 1
+  }
+}

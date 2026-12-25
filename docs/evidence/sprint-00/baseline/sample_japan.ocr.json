@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0.0",
+  "source": {
+    "filename": "sample_japan.png",
+    "width": 960,
+    "height": 420
+  },
+  "engine": {
+    "name": "PaddleOCR",
+    "model": "PP-OCRv5",
+    "device": "cpu",
+    "language": "japan"
+  },
+  "regions": [
+    {
+      "id": "region_001",
+      "text": "こんにちは、世界",
+      "confidence": 0.9999,
+      "polygon": [
+        [
+          89,
+          84
+        ],
+        [
+          399,
+          84
+        ],
+        [
+          399,
+          135
+        ],
+        [
+          89,
+          135
+        ]
+      ],
+      "reading_order": 1,
+      "type": "unclassified",
+      "speaker_id": null,
+      "requires_review": false
+    },
+    {
+      "id": "region_002",
+      "text": "今すぐ出発しよう",
+      "confidence": 0.9989,
+      "polygon": [
+        [
+          89,
+          236
+        ],
+        [
+          390,
+          236
+        ],
+        [
+          390,
+          281
+        ],
+        [
+          89,
+          281
+        ]
+      ],
+      "reading_order": 2,
+      "type": "unclassified",
+      "speaker_id": null,
+      "requires_review": false
+    }
+  ],
+  "metrics": {
+    "processing_time_ms": 8160,
+    "regions_detected": 2
+  }
+}

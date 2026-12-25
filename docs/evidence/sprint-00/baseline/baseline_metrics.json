@@ -1,0 +1,126 @@
+[
+  {
+    "filename": "sample_es.png",
+    "language": "es",
+    "size": "960x420",
+    "expected_texts": [
+      "¿Estás listo para entrar al calabozo?",
+      "Mañana será nuestra última oportunidad."
+    ],
+    "detected_texts": [
+      "¿Estás listo para entrar al calabozo?",
+      "Mañana será nuestra última oportunidad."
+    ],
+    "regions_detected": 2,
+    "avg_confidence": 0.995,
+    "cer": 0.0,
+    "processing_time_ms": 8896,
+    "wall_time_ms": 8912,
+    "offline": false,
+    "json_path": "workspace\\output\\baseline\\sample_es.ocr.json",
+    "annotated_path": "workspace\\output\\baseline\\sample_es.annotated.png"
+  },
+  {
+    "filename": "sample_en.png",
+    "language": "en",
+    "size": "960x420",
+    "expected_texts": [
+      "We have to leave before sunrise.",
+      "The gate is opening right now!"
+    ],
+    "detected_texts": [
+      "We have to leave before sunrise.",
+      "The gate is opening right now!"
+    ],
+    "regions_detected": 2,
+    "avg_confidence": 0.9854,
+    "cer": 0.0,
+    "processing_time_ms": 11564,
+    "wall_time_ms": 11570,
+    "offline": false,
+    "json_path": "workspace\\output\\baseline\\sample_en.ocr.json",
+    "annotated_path": "workspace\\output\\baseline\\sample_en.annotated.png"
+  },
+  {
+    "filename": "sample_korean.webp",
+    "language": "korean",
+    "size": "960x420",
+    "expected_texts": [
+      "안녕하세요 만나서 반갑습니다",
+      "지금 바로 출발해야 합니다"
+    ],
+    "detected_texts": [
+      "안녕하세요 만나서 반갑습니다",
+      "지금 바로 출발해야 합니다"
+    ],
+    "regions_detected": 2,
+    "avg_confidence": 0.9977,
+    "cer": 0.0,
+    "processing_time_ms": 6579,
+    "wall_time_ms": 6586,
+    "offline": false,
+    "json_path": "workspace\\output\\baseline\\sample_korean.ocr.json",
+    "annotated_path": "workspace\\output\\baseline\\sample_korean.annotated.png"
+  },
+  {
+    "filename": "sample_japan.png",
+    "language": "japan",
+    "size": "960x420",
+    "expected_texts": [
+      "こんにちは、世界",
+      "今すぐ出発しよう"
+    ],
+    "detected_texts": [
+      "こんにちは、世界",
+      "今すぐ出発しよう"
+    ],
+    "regions_detected": 2,
+    "avg_confidence": 0.9994,
+    "cer": 0.0,
+    "processing_time_ms": 8160,
+    "wall_time_ms": 8166,
+    "offline": false,
+    "json_path": "workspace\\output\\baseline\\sample_japan.ocr.json",
+    "annotated_path": "workspace\\output\\baseline\\sample_japan.annotated.png"
+  },
+  {
+    "filename": "sample_tall_manhwa.webp",
+    "language": "korean",
+    "size": "690x2800",
+    "expected_texts": [
+      "여기는 위험한 곳입니다",
+      "조심해서 따라오세요",
+      "드디어 출구가 보입니다"
+    ],
+    "detected_texts": [
+      "여기는 위험한 곳입니다",
+      "조심해서 따라오세요",
+      "드디어 출구가 보입니다"
+    ],
+    "regions_detected": 3,
+    "avg_confidence": 0.9957,
+    "cer": 0.0,
+    "processing_time_ms": 22267,
+    "wall_time_ms": 22291,
+    "offline": false,
+    "json_path": "workspace\\output\\baseline\\sample_tall_manhwa.ocr.json",
+    "annotated_path": "workspace\\output\\baseline\\sample_tall_manhwa.annotated.png"
+  },
+  {
+    "filename": "sample_empty.png",
+    "language": "en",
+    "size": "800x600",
+    "expected_texts": [],
+    "detected_texts": [
+      "C"
+    ],
+    "regions_detected": 1,
+    "avg_confidence": 0.3662,
+    "cer": 1.0,
+    "processing_time_ms": 4221,
+    "wall_time_ms": 4228,
+    "offline": false,
+    "json_path": "workspace\\output\\baseline\\sample_empty.ocr.json",
+    "annotated_path": "workspace\\output\\baseline\\sample_empty.annotated.png"
+  }
+]

@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0.0",
+  "source": {
+    "filename": "sample.webp",
+    "width": 960,
+    "height": 420
+  },
+  "engine": {
+    "name": "PaddleOCR",
+    "model": "PP-OCRv5",
+    "device": "cpu",
+    "language": "korean"
+  },
+  "regions": [
+    {
+      "id": "region_001",
+      "text": "안녕하세요 만나서 반갑습니다",
+      "confidence": 0.9977,
+      "polygon": [
+        [
+          84,
+          89
+        ],
+        [
+          644,
+          89
+        ],
+        [
+          644,
+          146
+        ],
+        [
+          84,
+          146
+        ]
+      ],
+      "reading_order": 1,
+      "type": "unclassified",
+      "speaker_id": null,
+      "requires_review": false
+    },
+    {
+      "id": "region_002",
+      "text": "지금 바로 출발해야 합니다",
+      "confidence": 0.9976,
+      "polygon": [
+        [
+          85,
+          240
+        ],
+        [
+          577,
+          240
+        ],
+        [
+          577,
+          295
+        ],
+        [
+          85,
+          295
+        ]
+      ],
+      "reading_order": 2,
+      "type": "unclassified",
+      "speaker_id": null,
+      "requires_review": false
+    }
+  ],
+  "metrics": {
+    "processing_time_ms": 6929,
+    "regions_detected": 2
+  }
+}

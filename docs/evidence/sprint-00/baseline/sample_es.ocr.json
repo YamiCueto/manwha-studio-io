@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0.0",
+  "source": {
+    "filename": "sample_es.png",
+    "width": 960,
+    "height": 420
+  },
+  "engine": {
+    "name": "PaddleOCR",
+    "model": "PP-OCRv5",
+    "device": "cpu",
+    "language": "es"
+  },
+  "regions": [
+    {
+      "id": "region_001",
+      "text": "¿Estás listo para entrar al calabozo?",
+      "confidence": 0.9999,
+      "polygon": [
+        [
+          87,
+          90
+        ],
+        [
+          678,
+          88
+        ],
+        [
+          678,
+          130
+        ],
+        [
+          87,
+          132
+        ]
+      ],
+      "reading_order": 1,
+      "type": "unclassified",
+      "speaker_id": null,
+      "requires_review": false
+    },
+    {
+      "id": "region_002",
+      "text": "Mañana será nuestra última oportunidad.",
+      "confidence": 0.9902,
+      "polygon": [
+        [
+          85,
+          239
+        ],
+        [
+          747,
+          240
+        ],
+        [
+          747,
+          279
+        ],
+        [
+          85,
+          278
+        ]
+      ],
+      "reading_order": 2,
+      "type": "unclassified",
+      "speaker_id": null,
+      "requires_review": false
+    }
+  ],
+  "metrics": {
+    "processing_time_ms": 8896,
+    "regions_detected": 2
+  }
+}

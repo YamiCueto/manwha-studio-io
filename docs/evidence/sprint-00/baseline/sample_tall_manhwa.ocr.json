@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0.0",
+  "source": {
+    "filename": "sample_tall_manhwa.webp",
+    "width": 690,
+    "height": 2800
+  },
+  "engine": {
+    "name": "PaddleOCR",
+    "model": "PP-OCRv5",
+    "device": "cpu",
+    "language": "korean"
+  },
+  "regions": [
+    {
+      "id": "region_001",
+      "text": "여기는 위험한 곳입니다",
+      "confidence": 0.9977,
+      "polygon": [
+        [
+          78,
+          263
+        ],
+        [
+          489,
+          263
+        ],
+        [
+          489,
+          311
+        ],
+        [
+          78,
+          311
+        ]
+      ],
+      "reading_order": 1,
+      "type": "unclassified",
+      "speaker_id": null,
+      "requires_review": false
+    },
+    {
+      "id": "region_002",
+      "text": "조심해서 따라오세요",
+      "confidence": 0.9992,
+      "polygon": [
+        [
+          107,
+          1283
+        ],
+        [
+          466,
+          1283
+        ],
+        [
+          466,
+          1327
+        ],
+        [
+          107,
+          1327
+        ]
+      ],
+      "reading_order": 2,
+      "type": "unclassified",
+      "speaker_id": null,
+      "requires_review": false
+    },
+    {
+      "id": "region_003",
+      "text": "드디어 출구가 보입니다",
+      "confidence": 0.9902,
+      "polygon": [
+        [
+          86,
+          2325
+        ],
+        [
+          499,
+          2325
+        ],
+        [
+          499,
+          2368
+        ],
+        [
+          86,
+          2368
+        ]
+      ],
+      "reading_order": 3,
+      "type": "unclassified",
+      "speaker_id": null,
+      "requires_review": false
+    }
+  ],
+  "metrics": {
+    "processing_time_ms": 22267,
+    "regions_detected": 3
+  }
+}

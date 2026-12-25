@@ -13,7 +13,7 @@ workspace/input/*
 !workspace/input/.gitkeep
 workspace/output/*
 !workspace/output/.gitkeep
-models/
+/models/
 .paddlex/
 .paddleocr/
 *.log

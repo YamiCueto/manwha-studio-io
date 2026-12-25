@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0.0",
+  "source": {
+    "filename": "sample_en.png",
+    "width": 960,
+    "height": 420
+  },
+  "engine": {
+    "name": "PaddleOCR",
+    "model": "PP-OCRv5",
+    "device": "cpu",
+    "language": "en"
+  },
+  "regions": [
+    {
+      "id": "region_001",
+      "text": "We have to leave before sunrise.",
+      "confidence": 0.9805,
+      "polygon": [
+        [
+          83,
+          87
+        ],
+        [
+          618,
+          90
+        ],
+        [
+          618,
+          131
+        ],
+        [
+          83,
+          128
+        ]
+      ],
+      "reading_order": 1,
+      "type": "unclassified",
+      "speaker_id": null,
+      "requires_review": false
+    },
+    {
+      "id": "region_002",
+      "text": "The gate is opening right now!",
+      "confidence": 0.9904,
+      "polygon": [
+        [
+          85,
+          239
+        ],
+        [
+          576,
+          239
+        ],
+        [
+          576,
+          281
+        ],
+        [
+          85,
+          281
+        ]
+      ],
+      "reading_order": 2,
+      "type": "unclassified",
+      "speaker_id": null,
+      "requires_review": false
+    }
+  ],
+  "metrics": {
+    "processing_time_ms": 11564,
+    "regions_detected": 2
+  }
+}
