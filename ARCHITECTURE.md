@@ -1,69 +1,78 @@
-# ARCHITECTURE.md — Manhwa Studio IO (Sprint 1)
+# ARCHITECTURE.md — Manhwa Studio IO (Sprint 1.1)
 
 ## Visión general
 
-`manhwa-ocr` mantiene una arquitectura hexagonal ligera (Ports & Adapters) con dos casos de uso desacoplados:
+Plataforma local con arquitectura hexagonal ligera que mantiene **independencia total** entre:
 
-- `ExtractTextUseCase` (Sprint 0 — contrato OCR `1.0.0`, sin cambios incompatibles).
-- `SegmentPanelsUseCase` (Sprint 1 — contrato de segmentación `1.0.0`, separado del OCR).
+- Motores de procesamiento (`PaddleOcrEngine`, `OpenCvPanelDetector`, `HeuristicDialogueCandidateDetector`).
+- Persistencia JSON/archivos (siempre disponible sin base de datos).
+- Persistencia relacional opcional en MariaDB `10.4` mediante SQLAlchemy 2.x, Alembic y `UnitOfWork`.
 
 ```mermaid
 flowchart LR
-    CLI["interfaces/cli (extract | segment)"] --> UC_OCR["ExtractTextUseCase"]
-    CLI --> UC_SEG["SegmentPanelsUseCase"]
-
-    UC_SEG --> IR["ImageReader"]
-    UC_SEG --> PD["PanelDetector"]
-    UC_SEG --> PR["PanelReadingOrderResolver"]
-    UC_SEG --> DD["DialogueCandidateDetector"]
-    UC_SEG --> OE["OcrEngine (opcional, lazy)"]
-    UC_SEG --> TA["TextRegionAssociator"]
-    UC_SEG --> PE["PanelImageExporter"]
-    UC_SEG --> SR["SegmentationResultRepository"]
-    UC_SEG --> SA["SegmentationAnnotator"]
-
-    IR -.-> A_IR["PillowImageReader"]
-    PD -.-> A_PD["OpenCvPanelDetector"]
-    PR -.-> A_PR["DefaultPanelReadingOrderResolver"]
-    DD -.-> A_DD["HeuristicDialogueCandidateDetector"]
-    OE -.-> A_OE["PaddleOcrEngine (PP-OCRv5 CPU)"]
-    TA -.-> A_TA["GeometricTextRegionAssociator"]
-    PE -.-> A_PE["PillowPanelImageExporter"]
-    SR -.-> A_SR["JsonSegmentationResultRepository"]
-    SA -.-> A_SA["PillowSegmentationAnnotator"]
+    CLI["CLI / Futura GUI"] --> UC["Use Cases (Extract | Segment | Catalog)"]
+    UC --> DP["Domain Ports (Protocol)"]
+    DP -.-> OCR["PaddleOcrEngine (CPU offline)"]
+    DP -.-> CV["OpenCvPanelDetector + DialogueDetector"]
+    DP -.-> UOW["SqlAlchemyUnitOfWork (opcional)"]
+    DP -.-> FS["Artifact Storage (staging + runs/<uuid>/)"]
+    UOW --> DB["MariaDB 10.4 (InnoDB utf8mb4_unicode_ci)"]
+    AL["Alembic Migrations"] --> DB
 ```
 
-## Capas y reglas de dependencia
+## Modelo relacional (MariaDB 10.4)
 
-| Capa | Ruta | Responsabilidad | Dependencias permitidas |
-|---|---|---|---|
-| Dominio | `src/manhwa_ocr/domain/` | Modelos inmutables (`ocr.py`, `segmentation.py`), errores y puertos `Protocol`. | Stdlib + Pydantic |
-| Aplicación | `src/manhwa_ocr/application/` | Casos de uso `ExtractTextUseCase` y `SegmentPanelsUseCase`. | Dominio |
-| Infraestructura | `src/manhwa_ocr/infrastructure/` | Adaptadores `ocr/`, `imaging/`, `segmentation/` y `persistence/`. | Dominio + librerías externas |
-| Interfaces | `src/manhwa_ocr/interfaces/` | CLI `argparse` con subcomandos `extract` y `segment`, validación de flags y códigos de salida. | Aplicación + wiring lazy de infraestructura |
+```mermaid
+erDiagram
+    PROJECTS ||--o{ CHAPTERS : contains
+    CHAPTERS ||--o{ SOURCE_IMAGES : contains
+    SOURCE_IMAGES ||--o{ PROCESSING_RUNS : executed_as
+    PROCESSING_RUNS ||--o{ PANELS : produces
+    PROCESSING_RUNS ||--o{ TEXT_REGIONS : produces
+    PROCESSING_RUNS ||--o{ DIALOGUE_CANDIDATES : produces
+    PROCESSING_RUNS ||--o{ ARTIFACTS : stores_meta
+    PANELS ||--o{ DIALOGUE_CANDIDATES : bounds
+    TEXT_REGIONS ||--o| TEXT_ASSOCIATION : maps_to
+    PANELS ||--o{ TEXT_ASSOCIATION : receives
+    DIALOGUE_CANDIDATES ||--o{ TEXT_ASSOCIATION : links
+```
 
-## Contratos principales
+Integridad anti-cruce de ejecuciones:
+- `panels`, `text_regions` y `dialogue_candidates` tienen `UNIQUE (run_id, id)` y `UNIQUE (run_id, local_id)`.
+- `text_associations` y `dialogue_candidates` usan FKs compuestas incluyendo `run_id`, impidiendo asociar entidades de ejecuciones diferentes a nivel de InnoDB.
 
-### Coordenadas
+## Organización de artefactos por ejecución (ADR-004)
 
-- **OCR `1.0.0`**: polígonos de puntos enteros `[[x, y], ...]` en espacio global de la imagen original.
-- **Segmentación `1.0.0`**: `BoundingBox` en formato `xyxy` con límites máximos exclusivos (`0 <= x1 < x2 <= width`, `0 <= y1 < y2 <= height`).
-- Cada `PanelTextAssociation` diferencia explícitamente:
-  - `global_bbox` y `polygon` (imagen original).
-  - `local_bbox` y `local_polygon` (recorte de su `panel_id`, cuando está asignada o ambigua).
+- **Standalone**:
+  - `<output_dir>/runs/<run_id>/<stem>.ocr.json` y `<stem>.annotated.png`.
+  - `<output_dir>/runs/<run_id>/<stem>.segmentation.json`, `<stem>.annotated.png` y `panels/panel_001.png`.
+- **Con `--persist-db --project-id <uuid> --chapter-id <uuid>`**:
+  - `<output_dir>/projects/<project_id>/chapters/<chapter_id>/images/<image_id>/runs/<run_id>/...`
 
-### Aislamiento lazy de PaddleOCR
+## Secuencia de persistencia híbrida y recuperación ante fallos
 
-- En `segment` sin `--ocr`, el factory nunca se invoca y `paddleocr` ni siquiera se importa.
-- En `segment` con `--ocr --offline`, se reutilizan `PaddleOcrEngine` y las validaciones estrictas de caché local del Sprint 0.1 (`PADDLE_PDX_CACHE_HOME` / `~/.paddlex/official_models/`).
+```mermaid
+sequenceDiagram
+    participant CLI
+    participant Cat as CatalogService
+    participant DB as MariaDB (UoW)
+    participant UC as Extract/Segment UseCase
+    participant FS as Filesystem (.staging -> run_id)
 
-### Política de revisión y no duplicación
+    CLI->>Cat: validate_project_chapter + register_image
+    Cat->>DB: COMMIT source_image (idempotente por chapter+sha256)
+    CLI->>DB: create_pending_run(pending) -> mark_running(running)
+    CLI->>UC: execute(request con run_id)
+    UC->>FS: escribir en .staging_<run_id> y renombrar atómico a <run_id>
+    alt éxito en FS y DB
+        CLI->>DB: save_run_details + artifacts + status=completed (COMMIT único)
+    else error en FS o DB
+        UC->>FS: eliminar solo .staging_<run_id> (sin tocar runs previos)
+        CLI->>DB: mark_failed(status=failed, error_message)
+    end
+```
 
-- Viñetas sin marco claro o con divisores internos ambiguos se marcan `requires_review=true`.
-- Todos los `DialogueCandidate` se emiten como provisionales (`requires_review=true`), diferenciando candidatos geométricos (`oval_balloon`, `rectangular_balloon`, `narration_box`) de `text_without_balloon`.
-- Regiones de texto fuera de viñetas se conservan como `status="unassigned"`, `panel_id=null`, `requires_review=true`.
-- Regiones solapando múltiples viñetas se marcan `status="ambiguous"` con `candidate_panel_ids` sin duplicar texto entre viñetas.
+## Compatibilidad de memoria y contratos
 
-### Paquete de salida de segmentación
-
-Todas las rutas dentro de `<stem>.segmentation.json` son relativas a `<output>/<stem>/` en formato POSIX (`panels/panel_001.png`, `<stem>.annotated.png`).
+- Contratos JSON `ocr` (`1.0.0`) y `segmentation` (`1.0.0`) compatibles hacia atrás.
+- `peak_python_tracked_mb` reporta `tracemalloc`; `peak_rss_mb` reporta pico RSS muestreado con `psutil` (`rss_sampling_method="sampled"`).

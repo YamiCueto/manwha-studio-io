@@ -1,0 +1,446 @@
+{
+  "dataset": "segmentation_independent",
+  "fixture_count": 16,
+  "detector_frozen": true,
+  "panel_detection": {
+    "all": {
+      "tp": 22,
+      "fp": 4,
+      "fn": 10,
+      "precision": 0.8462,
+      "recall": 0.6875,
+      "f1": 0.7586,
+      "mean_iou": 1.0
+    },
+    "bordered": {
+      "tp": 20,
+      "fp": 2,
+      "fn": 4,
+      "precision": 0.9091,
+      "recall": 0.8333,
+      "f1": 0.8696,
+      "mean_iou": 1.0
+    },
+    "irregular_separator": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 4,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "mean_iou": 0.0
+    },
+    "overlapping_panels": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 2,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6667,
+      "mean_iou": 1.0
+    }
+  },
+  "dialogue_detection": {
+    "all": {
+      "tp": 22,
+      "fp": 6,
+      "fn": 0,
+      "precision": 0.7857,
+      "recall": 1.0,
+      "f1": 0.88,
+      "mean_iou": 0.9489
+    },
+    "closed": {
+      "tp": 16,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.8421,
+      "recall": 1.0,
+      "f1": 0.9143,
+      "mean_iou": 0.9298
+    },
+    "broken_contour": {
+      "tp": 6,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.6667,
+      "recall": 1.0,
+      "f1": 0.8,
+      "mean_iou": 1.0
+    },
+    "no_balloons_fp": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "mean_iou": 0.0
+    }
+  },
+  "geometric_association": {
+    "correct": 20,
+    "total": 22,
+    "ratio": 0.9091
+  },
+  "ocr_end_to_end_association": {
+    "correct": 20,
+    "ocr_matched_gt_regions": 22,
+    "total": 22,
+    "ratio": 0.9091
+  },
+  "fixtures": [
+    {
+      "filename": "ind_broken_balloon_01.png",
+      "category": "broken_contour_balloon",
+      "size": "780x900",
+      "panels_tp_fp_fn": [
+        2,
+        0,
+        0
+      ],
+      "dialogues_tp_fp_fn": [
+        2,
+        0,
+        0
+      ],
+      "geom_assoc": "2/2",
+      "ocr_assoc": "2/2",
+      "seg_time_ms": 91,
+      "ocr_time_ms": 9435,
+      "peak_python_tracked_mb": 12.2,
+      "peak_rss_mb": 64.99,
+      "rss_sampling_method": "sampled"
+    },
+    {
+      "filename": "ind_broken_balloon_02.png",
+      "category": "broken_contour_balloon",
+      "size": "780x900",
+      "panels_tp_fp_fn": [
+        2,
+        0,
+        0
+      ],
+      "dialogues_tp_fp_fn": [
+        2,
+        3,
+        0
+      ],
+      "geom_assoc": "2/2",
+      "ocr_assoc": "2/2",
+      "seg_time_ms": 72,
+      "ocr_time_ms": 6823,
+      "peak_python_tracked_mb": 11.52,
+      "peak_rss_mb": 434.65,
+      "rss_sampling_method": "sampled"
+    },
+    {
+      "filename": "ind_broken_balloon_03.png",
+      "category": "broken_contour_balloon",
+      "size": "780x900",
+      "panels_tp_fp_fn": [
+        2,
+        0,
+        0
+      ],
+      "dialogues_tp_fp_fn": [
+        2,
+        0,
+        0
+      ],
+      "geom_assoc": "2/2",
+      "ocr_assoc": "2/2",
+      "seg_time_ms": 74,
+      "ocr_time_ms": 6854,
+      "peak_python_tracked_mb": 11.52,
+      "peak_rss_mb": 429.92,
+      "rss_sampling_method": "sampled"
+    },
+    {
+      "filename": "ind_crossing_balloon_01.webp",
+      "category": "crossing_balloon",
+      "size": "780x880",
+      "panels_tp_fp_fn": [
+        0,
+        1,
+        2
+      ],
+      "dialogues_tp_fp_fn": [
+        1,
+        0,
+        0
+      ],
+      "geom_assoc": "0/1",
+      "ocr_assoc": "0/1",
+      "seg_time_ms": 129,
+      "ocr_time_ms": 7092,
+      "peak_python_tracked_mb": 14.69,
+      "peak_rss_mb": 433.63,
+      "rss_sampling_method": "sampled"
+    },
+    {
+      "filename": "ind_crossing_balloon_02.webp",
+      "category": "crossing_balloon",
+      "size": "780x880",
+      "panels_tp_fp_fn": [
+        0,
+        1,
+        2
+      ],
+      "dialogues_tp_fp_fn": [
+        1,
+        0,
+        0
+      ],
+      "geom_assoc": "0/1",
+      "ocr_assoc": "0/1",
+      "seg_time_ms": 76,
+      "ocr_time_ms": 6821,
+      "peak_python_tracked_mb": 13.39,
+      "peak_rss_mb": 551.21,
+      "rss_sampling_method": "sampled"
+    },
+    {
+      "filename": "ind_complex_bg_01.jpg",
+      "category": "complex_bg",
+      "size": "800x880",
+      "panels_tp_fp_fn": [
+        2,
+        0,
+        0
+      ],
+      "dialogues_tp_fp_fn": [
+        2,
+        1,
+        0
+      ],
+      "geom_assoc": "2/2",
+      "ocr_assoc": "2/2",
+      "seg_time_ms": 80,
+      "ocr_time_ms": 6783,
+      "peak_python_tracked_mb": 11.56,
+      "peak_rss_mb": 553.45,
+      "rss_sampling_method": "sampled"
+    },
+    {
+      "filename": "ind_complex_bg_02.jpg",
+      "category": "complex_bg",
+      "size": "800x880",
+      "panels_tp_fp_fn": [
+        2,
+        0,
+        0
+      ],
+      "dialogues_tp_fp_fn": [
+        2,
+        1,
+        0
+      ],
+      "geom_assoc": "2/2",
+      "ocr_assoc": "2/2",
+      "seg_time_ms": 67,
+      "ocr_time_ms": 6526,
+      "peak_python_tracked_mb": 11.56,
+      "peak_rss_mb": 555.0,
+      "rss_sampling_method": "sampled"
+    },
+    {
+      "filename": "ind_complex_bg_03.jpg",
+      "category": "complex_bg",
+      "size": "800x880",
+      "panels_tp_fp_fn": [
+        2,
+        0,
+        0
+      ],
+      "dialogues_tp_fp_fn": [
+        2,
+        1,
+        0
+      ],
+      "geom_assoc": "2/2",
+      "ocr_assoc": "2/2",
+      "seg_time_ms": 71,
+      "ocr_time_ms": 6572,
+      "peak_python_tracked_mb": 11.55,
+      "peak_rss_mb": 553.96,
+      "rss_sampling_method": "sampled"
+    },
+    {
+      "filename": "ind_irregular_sep_01.png",
+      "category": "irregular_separator",
+      "size": "800x900",
+      "panels_tp_fp_fn": [
+        0,
+        1,
+        2
+      ],
+      "dialogues_tp_fp_fn": [
+        0,
+        0,
+        0
+      ],
+      "geom_assoc": "0/0",
+      "ocr_assoc": "0/0",
+      "seg_time_ms": 67,
+      "ocr_time_ms": 0,
+      "peak_python_tracked_mb": 14.91,
+      "peak_rss_mb": 556.46,
+      "rss_sampling_method": "sampled"
+    },
+    {
+      "filename": "ind_irregular_sep_02.png",
+      "category": "irregular_separator",
+      "size": "800x900",
+      "panels_tp_fp_fn": [
+        0,
+        1,
+        2
+      ],
+      "dialogues_tp_fp_fn": [
+        0,
+        0,
+        0
+      ],
+      "geom_assoc": "0/0",
+      "ocr_assoc": "0/0",
+      "seg_time_ms": 65,
+      "ocr_time_ms": 0,
+      "peak_python_tracked_mb": 14.91,
+      "peak_rss_mb": 558.69,
+      "rss_sampling_method": "sampled"
+    },
+    {
+      "filename": "ind_overlapping_panels_01.png",
+      "category": "overlapping_panels",
+      "size": "800x860",
+      "panels_tp_fp_fn": [
+        1,
+        0,
+        1
+      ],
+      "dialogues_tp_fp_fn": [
+        1,
+        0,
+        0
+      ],
+      "geom_assoc": "1/1",
+      "ocr_assoc": "1/1",
+      "seg_time_ms": 65,
+      "ocr_time_ms": 6118,
+      "peak_python_tracked_mb": 14.06,
+      "peak_rss_mb": 555.77,
+      "rss_sampling_method": "sampled"
+    },
+    {
+      "filename": "ind_overlapping_panels_02.png",
+      "category": "overlapping_panels",
+      "size": "800x860",
+      "panels_tp_fp_fn": [
+        1,
+        0,
+        1
+      ],
+      "dialogues_tp_fp_fn": [
+        1,
+        0,
+        0
+      ],
+      "geom_assoc": "1/1",
+      "ocr_assoc": "1/1",
+      "seg_time_ms": 68,
+      "ocr_time_ms": 5962,
+      "peak_python_tracked_mb": 14.06,
+      "peak_rss_mb": 558.69,
+      "rss_sampling_method": "sampled"
+    },
+    {
+      "filename": "ind_repeated_dialogue_01.png",
+      "category": "repeated_dialogue",
+      "size": "800x900",
+      "panels_tp_fp_fn": [
+        2,
+        0,
+        0
+      ],
+      "dialogues_tp_fp_fn": [
+        3,
+        0,
+        0
+      ],
+      "geom_assoc": "3/3",
+      "ocr_assoc": "3/3",
+      "seg_time_ms": 72,
+      "ocr_time_ms": 6638,
+      "peak_python_tracked_mb": 11.81,
+      "peak_rss_mb": 557.04,
+      "rss_sampling_method": "sampled"
+    },
+    {
+      "filename": "ind_repeated_dialogue_02.png",
+      "category": "repeated_dialogue",
+      "size": "800x900",
+      "panels_tp_fp_fn": [
+        2,
+        0,
+        0
+      ],
+      "dialogues_tp_fp_fn": [
+        3,
+        0,
+        0
+      ],
+      "geom_assoc": "3/3",
+      "ocr_assoc": "3/3",
+      "seg_time_ms": 71,
+      "ocr_time_ms": 6699,
+      "peak_python_tracked_mb": 11.81,
+      "peak_rss_mb": 558.2,
+      "rss_sampling_method": "sampled"
+    },
+    {
+      "filename": "ind_no_balloons_01.webp",
+      "category": "no_balloons",
+      "size": "800x900",
+      "panels_tp_fp_fn": [
+        2,
+        0,
+        0
+      ],
+      "dialogues_tp_fp_fn": [
+        0,
+        0,
+        0
+      ],
+      "geom_assoc": "0/0",
+      "ocr_assoc": "0/0",
+      "seg_time_ms": 72,
+      "ocr_time_ms": 0,
+      "peak_python_tracked_mb": 11.82,
+      "peak_rss_mb": 559.11,
+      "rss_sampling_method": "sampled"
+    },
+    {
+      "filename": "ind_no_balloons_02.webp",
+      "category": "no_balloons",
+      "size": "800x900",
+      "panels_tp_fp_fn": [
+        2,
+        0,
+        0
+      ],
+      "dialogues_tp_fp_fn": [
+        0,
+        0,
+        0
+      ],
+      "geom_assoc": "0/0",
+      "ocr_assoc": "0/0",
+      "seg_time_ms": 73,
+      "ocr_time_ms": 0,
+      "peak_python_tracked_mb": 11.81,
+      "peak_rss_mb": 561.55,
+      "rss_sampling_method": "sampled"
+    }
+  ]
+}

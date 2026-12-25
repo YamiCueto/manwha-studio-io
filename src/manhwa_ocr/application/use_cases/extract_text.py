@@ -1,13 +1,16 @@
 from __future__ import annotations
 
+import shutil
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from uuid import UUID, uuid4
 
 from manhwa_ocr.domain.models import (
     SCHEMA_VERSION,
     ExtractionRequest,
     OcrResult,
+    PersistenceError,
     ProcessingMetrics,
     SourceMetadata,
     TextRegion,
@@ -25,9 +28,22 @@ from manhwa_ocr.domain.ports import (
 
 @dataclass(frozen=True)
 class ExtractionArtifacts:
+    run_id: str
+    run_dir: Path
     result: OcrResult
     json_path: Path
     annotated_image_path: Path
+
+
+def _resolve_run_id(raw: str | None) -> str:
+    if raw is None:
+        return str(uuid4())
+    return str(UUID(raw))
+
+
+def _ensure_safe_target(target_path: Path, input_path: Path) -> None:
+    if target_path.resolve() == input_path.resolve():
+        raise PersistenceError(f"Output path would overwrite input image: {input_path}")
 
 
 class ExtractTextUseCase:
@@ -49,6 +65,7 @@ class ExtractTextUseCase:
         self._image_annotator = image_annotator
 
     def execute(self, request: ExtractionRequest) -> ExtractionArtifacts:
+        run_id = _resolve_run_id(request.run_id)
         started_at = time.perf_counter()
 
         loaded_image = self._image_reader.read(request.input_path)
@@ -111,14 +128,29 @@ class ExtractTextUseCase:
         )
 
         stem = request.input_path.stem
-        json_path = self._result_repository.save(result, request.output_dir / f"{stem}.ocr.json")
-        annotated_path = self._image_annotator.render(
-            loaded_image,
-            result,
-            request.output_dir / f"{stem}.annotated.png",
-        )
+        runs_parent = request.output_dir / "runs"
+        staging_dir = runs_parent / f".staging_{run_id}"
+        final_dir = runs_parent / run_id
+        if final_dir.exists():
+            raise PersistenceError(f"Run directory already exists: {final_dir}")
+        try:
+            staging_dir.mkdir(parents=True, exist_ok=False)
+            staged_json = staging_dir / f"{stem}.ocr.json"
+            staged_img = staging_dir / f"{stem}.annotated.png"
+            _ensure_safe_target(final_dir / staged_json.name, request.input_path)
+            _ensure_safe_target(final_dir / staged_img.name, request.input_path)
+            self._result_repository.save(result, staged_json)
+            self._image_annotator.render(loaded_image, result, staged_img)
+            staging_dir.replace(final_dir)
+        except Exception:
+            if staging_dir.exists():
+                shutil.rmtree(staging_dir, ignore_errors=True)
+            raise
+
         return ExtractionArtifacts(
+            run_id=run_id,
+            run_dir=final_dir,
             result=result,
-            json_path=json_path,
-            annotated_image_path=annotated_path,
+            json_path=final_dir / f"{stem}.ocr.json",
+            annotated_image_path=final_dir / f"{stem}.annotated.png",
         )

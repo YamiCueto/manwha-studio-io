@@ -4,15 +4,22 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "manhwa-ocr"
-version = "0.1.0"
-description = "Local, modular OCR engine foundation for manhwa, manga, and illustrations."
+version = "0.1.1"
+description = "Local, modular OCR and panel segmentation engine for manhwa and manga."
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
 dependencies = [
-    "paddlepaddle>=3.0.0,<4.0.0",
+    "alembic>=1.13.0,<2.0.0",
+    "numpy==2.3.5",
+    "opencv-contrib-python==4.10.0.84",
     "paddleocr>=3.0.0,<4.0.0",
+    "paddlepaddle>=3.0.0,<4.0.0",
     "pillow>=10.0.0",
+    "psutil==7.2.2",
     "pydantic>=2.0.0,<3.0.0",
+    "pydantic-settings>=2.0.0,<3.0.0",
+    "pymysql>=1.1.0,<2.0.0",
+    "sqlalchemy>=2.0.0,<3.0.0",
 ]
 
 [project.optional-dependencies]
@@ -32,6 +39,7 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 markers = [
     "integration: runs real local PaddleOCR inference",
+    "mariadb: requires provisioned local manhwa_studio_test MariaDB database",
 ]
 
 [tool.ruff]

@@ -81,8 +81,11 @@ def test_use_case_flags_low_confidence_normalizes_coords_and_preserves_unicode(
         )
     )
 
-    assert artifacts.json_path == output_dir / "sample_001.ocr.json"
-    assert artifacts.annotated_image_path == output_dir / "sample_001.annotated.png"
+    assert artifacts.json_path == output_dir / "runs" / artifacts.run_id / "sample_001.ocr.json"
+    assert (
+        artifacts.annotated_image_path
+        == output_dir / "runs" / artifacts.run_id / "sample_001.annotated.png"
+    )
     assert artifacts.json_path.exists()
     assert artifacts.annotated_image_path.exists()
 

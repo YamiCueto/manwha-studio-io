@@ -177,6 +177,7 @@ class SegmentationRequest:
     language: SupportedLanguage | None = None
     offline: bool = False
     min_confidence: float = 0.80
+    run_id: str | None = None
 
     def __post_init__(self) -> None:
         if not 0.0 <= self.min_confidence <= 1.0:
@@ -192,6 +193,9 @@ class SegmentationMetrics(BaseModel):
 
     processing_time_ms: int = Field(ge=0)
     peak_memory_mb: float = Field(ge=0.0)
+    peak_python_tracked_mb: float | None = Field(default=None, ge=0.0)
+    peak_rss_mb: float | None = Field(default=None, ge=0.0)
+    rss_sampling_method: str | None = None
     panels_detected: int = Field(ge=0)
     panels_requiring_review: int = Field(ge=0)
     dialogue_candidates_detected: int = Field(ge=0)

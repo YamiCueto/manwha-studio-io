@@ -228,11 +228,12 @@ def run_benchmark(output_dir: Path = DEFAULT_OUTPUT) -> dict[str, object]:
                 _merge(dialogue_eval_summary, d_matched, d_fn, d_fp)
 
         panel_id_to_order = {p.id: p.reading_order for p in ordered}
-        assoc_by_text = {a.text: a for a in associations}
+        assoc_by_region_id = {a.region_id: a for a in associations}
         fixture_assoc_correct = 0
-        for gt_t in item["texts"]:
+        for gt_idx, gt_t in enumerate(item["texts"], start=1):
             assoc_total += 1
-            pred_assoc = assoc_by_text.get(gt_t["text"])
+            region_id = gt_t.get("region_id", f"region_{gt_idx:03d}")
+            pred_assoc = assoc_by_region_id.get(region_id)
             if pred_assoc is None:
                 continue
             expected_status = gt_t["status"]

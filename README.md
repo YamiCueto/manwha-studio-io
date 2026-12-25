@@ -1,15 +1,8 @@
-# Manhwa Studio IO — `manhwa-ocr` (Sprint 1)
+# Manhwa Studio IO — `manhwa-ocr` (Sprint 1.1)
 
-Plataforma local, modular y extensible para procesamiento de ilustraciones, manga y manhwa: extracción OCR (PaddleOCR 3.x / PP-OCRv5 en CPU), segmentación de viñetas (OpenCV + NumPy), detección heurística provisional de globos/cuadros de narración y asociación geométrica texto-viñeta con arquitectura hexagonal ligera y contratos explícitos en Pydantic.
+Plataforma local para extracción OCR (`PaddleOCR 3.x / PP-OCRv5` CPU), segmentación clásica de viñetas (`OpenCV + NumPy`), detección heurística provisional de globos y persistencia relacional híbrida opcional en MariaDB `10.4` (`SQLAlchemy 2.x + Alembic`).
 
-## Requisitos previos
-
-- Windows 11 x64 (probado en build `26300`).
-- Python `3.12` x64 (aislado en `.venv`; no compatible con Python `3.14` en wheels actuales de PaddlePaddle).
-- Ejecución CPU local (la GPU queda reservada para generación audiovisual en ComfyUI).
-- ComfyUI no se modifica ni se requiere para ejecutar este motor.
-
-## Instalación reproducible
+## Instalación reproducible (`.venv` Python 3.12)
 
 ```powershell
 uv python install 3.12
@@ -17,99 +10,62 @@ uv venv .venv --python 3.12 --seed
 .\.venv\Scripts\python.exe -m pip install paddlepaddle==3.4.0 -i https://www.paddlepaddle.org.cn/packages/stable/cpu/
 .\.venv\Scripts\python.exe -m pip install -r requirements.lock --extra-index-url https://www.paddlepaddle.org.cn/packages/stable/cpu/
 .\.venv\Scripts\python.exe -m pip install -e . --no-deps --no-build-isolation
+.\.venv\Scripts\python.exe -m pip check
+```
+
+## Configuración de base de datos (opcional)
+
+1. Revisar y ejecutar manualmente (tras autorizar y asegurar el firewall) los scripts bajo `scripts/sql/`:
+   - `scripts/sql/provision_databases.sql`
+   - `scripts/sql/provision_users.template.sql` (reemplazar placeholders localmente; no commitear contraseñas reales).
+2. Copiar `.env.example` a `.env` (y `.env.test` para pruebas sobre `manhwa_studio_test`). Ambos archivos están excluidos en `.gitignore`.
+3. Ejecutar migraciones sobre el esquema objetivo con usuario migrador (nunca `root`):
+
+```powershell
+.\.venv\Scripts\python.exe -m alembic upgrade head
 ```
 
 ## Uso por CLI
 
-### 1. Extracción OCR (`extract` — contrato `1.0.0`)
+### Modo standalone (sin MariaDB)
 
 ```powershell
-.\.venv\Scripts\python.exe -m manhwa_ocr extract `
-  --input "workspace/input/sample.webp" `
-  --lang korean `
-  --output "workspace/output" `
-  --min-confidence 0.80 `
-  --device cpu `
-  --offline
+.\.venv\Scripts\python.exe -m manhwa_ocr extract --input "workspace/input/sample.webp" --lang korean --output "workspace/output" --offline
+.\.venv\Scripts\python.exe -m manhwa_ocr segment --input "workspace/input/panel.webp" --output "workspace/output" --reading-order ltr --detect-dialogue --offline
+.\.venv\Scripts\python.exe -m manhwa_ocr segment --input "workspace/input/panel.webp" --output "workspace/output" --reading-order ltr --detect-dialogue --ocr --lang es --offline
 ```
 
-Salidas: `workspace/output/<stem>.ocr.json` y `workspace/output/<stem>.annotated.png`.
-
-### 2. Segmentación de viñetas (`segment` — contrato `1.0.0`)
-
-Sin cargar modelos de IA (no importa `paddleocr`):
-
-```powershell
-.\.venv\Scripts\python.exe -m manhwa_ocr segment `
-  --input "workspace/input/panel.webp" `
-  --output "workspace/output" `
-  --reading-order ltr `
-  --detect-dialogue `
-  --offline
-```
-
-Con OCR local y asociación de regiones de texto:
-
-```powershell
-.\.venv\Scripts\python.exe -m manhwa_ocr segment `
-  --input "workspace/input/panel.webp" `
-  --output "workspace/output" `
-  --reading-order ltr `
-  --detect-dialogue `
-  --ocr `
-  --lang es `
-  --min-confidence 0.80 `
-  --offline
-```
-
-Salidas generadas (todas las rutas internas del manifiesto son relativas a `<output>/<stem>/`):
+Salidas aisladas por UUID (`runs/<run_id>/`):
 
 ```text
-workspace/output/
-└── <stem>/
-    ├── <stem>.segmentation.json
-    ├── <stem>.annotated.png
-    └── panels/
-        ├── panel_001.png
-        ├── panel_002.png
-        └── panel_003.png
+workspace/output/runs/<run_id>/
+├── <stem>.segmentation.json
+├── <stem>.annotated.png
+└── panels/
+    └── panel_001.png
 ```
 
-### Códigos de salida CLI
+### Modo catálogo + persistencia híbrida (`--persist-db`)
 
-| Código | Significado |
-|---:|---|
-| `0` | Ejecución correcta |
-| `1` | Error general de dominio o validación |
-| `2` | Combinación inválida de argumentos o imagen de entrada faltante/inválida/corrupta |
-| `3` | Idioma no soportado |
-| `4` | Fallo de inferencia OCR o modelos locales faltantes en modo `--offline` |
-| `5` | Error de persistencia al escribir salidas |
-
-Idiomas soportados: `korean`, `japan`, `en`, `es`. Direcciones de lectura de viñetas: `ltr`, `rtl`.
-
-## Modelos OCR cacheados localmente
-
-Ubicación: `%USERPROFILE%\.paddlex\official_models\` (variable opcional `PADDLE_PDX_CACHE_HOME`).
-
-| Modelo | Rol | Tamaño |
-|---|---|---:|
-| `PP-OCRv5_server_det` | Detección (compartido) | 84.27 MB |
-| `PP-OCRv5_server_rec` | Reconocimiento `japan` | 81.29 MB |
-| `korean_PP-OCRv5_mobile_rec` | Reconocimiento `korean` | 13.25 MB |
-| `latin_PP-OCRv5_mobile_rec` | Reconocimiento `es` | 7.84 MB |
-| `en_PP-OCRv5_mobile_rec` | Reconocimiento `en` | 7.64 MB |
+```powershell
+.\.venv\Scripts\python.exe -m manhwa_ocr project create --name "Mi Obra" --slug "mi-obra"
+.\.venv\Scripts\python.exe -m manhwa_ocr project list
+.\.venv\Scripts\python.exe -m manhwa_ocr chapter create --project-id <project_uuid> --number "001" --title "Inicio"
+.\.venv\Scripts\python.exe -m manhwa_ocr chapter list --project-id <project_uuid>
+.\.venv\Scripts\python.exe -m manhwa_ocr image register --chapter-id <chapter_uuid> --input "workspace/input/page.webp"
+.\.venv\Scripts\python.exe -m manhwa_ocr runs list --image-id <image_uuid>
+.\.venv\Scripts\python.exe -m manhwa_ocr segment --input "workspace/input/page.webp" --output "workspace" --detect-dialogue --ocr --lang es --offline --persist-db --project-id <project_uuid> --chapter-id <chapter_uuid>
+```
 
 ## Pruebas, benchmarks y calidad
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/generate_fixtures.py
-.\.venv\Scripts\python.exe scripts/generate_segmentation_fixtures.py
 .\.venv\Scripts\python.exe -m pytest tests/unit -v
-.\.venv\Scripts\python.exe -m pytest tests/integration -m integration -v
-.\.venv\Scripts\python.exe scripts/measure_baseline.py
+.\.venv\Scripts\python.exe -m pytest tests/integration -m "integration and not mariadb" -v
+.\.venv\Scripts\python.exe -m pytest tests/integration -m mariadb -v
+.\.venv\Scripts\python.exe -m ruff check src tests scripts migrations
 .\.venv\Scripts\python.exe scripts/measure_segmentation_baseline.py
-.\.venv\Scripts\python.exe -m ruff check src tests scripts
+.\.venv\Scripts\python.exe scripts/measure_independent_segmentation.py
 ```
 
 ## Documentación
@@ -118,11 +74,9 @@ Ubicación: `%USERPROFILE%\.paddlex\official_models\` (variable opcional `PADDLE
 - [ARCHITECTURE.md](ARCHITECTURE.md)
 - [docs/ADR-001-OCR-ENGINE.md](docs/ADR-001-OCR-ENGINE.md)
 - [docs/ADR-002-PANEL-SEGMENTATION.md](docs/ADR-002-PANEL-SEGMENTATION.md)
+- [docs/ADR-003-RELATIONAL-PERSISTENCE.md](docs/ADR-003-RELATIONAL-PERSISTENCE.md)
+- [docs/ADR-004-EXECUTION-IDENTITY.md](docs/ADR-004-EXECUTION-IDENTITY.md)
 - [docs/SPRINT_00_REPORT.md](docs/SPRINT_00_REPORT.md)
 - [docs/SPRINT_00_1_REPORT.md](docs/SPRINT_00_1_REPORT.md)
 - [docs/SPRINT_01_REPORT.md](docs/SPRINT_01_REPORT.md)
-- Evidencias conservadas: `docs/evidence/sprint-00/` y `docs/evidence/sprint-01/`.
-
-## Alcance actual
-
-No incluye todavía editor gráfico de diálogos, identificación de personajes, traducción automática, eliminación de texto, TTS, animación, nodos ComfyUI ni modelos neuronales de segmentación. La licencia del proyecto sigue pendiente de autorización explícita.
+- [docs/SPRINT_01_1_REPORT.md](docs/SPRINT_01_1_REPORT.md)

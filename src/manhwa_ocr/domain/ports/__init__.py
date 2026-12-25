@@ -2,6 +2,14 @@ from manhwa_ocr.domain.ports.annotator import ImageAnnotator
 from manhwa_ocr.domain.ports.image_preprocessor import ImagePreprocessor
 from manhwa_ocr.domain.ports.image_reader import ImageReader
 from manhwa_ocr.domain.ports.ocr_engine import OcrEngine
+from manhwa_ocr.domain.ports.persistence import (
+    ArtifactRepository,
+    ChapterRepository,
+    ProcessingRunRepository,
+    ProjectRepository,
+    SourceImageRepository,
+    UnitOfWork,
+)
 from manhwa_ocr.domain.ports.reading_order import ReadingOrderResolver
 from manhwa_ocr.domain.ports.repository import OcrResultRepository
 from manhwa_ocr.domain.ports.segmentation import (
@@ -15,6 +23,8 @@ from manhwa_ocr.domain.ports.segmentation import (
 )
 
 __all__ = [
+    "ArtifactRepository",
+    "ChapterRepository",
     "DialogueCandidateDetector",
     "ImageAnnotator",
     "ImagePreprocessor",
@@ -24,8 +34,12 @@ __all__ = [
     "PanelDetector",
     "PanelImageExporter",
     "PanelReadingOrderResolver",
+    "ProcessingRunRepository",
+    "ProjectRepository",
     "ReadingOrderResolver",
     "SegmentationAnnotator",
     "SegmentationResultRepository",
+    "SourceImageRepository",
     "TextRegionAssociator",
+    "UnitOfWork",
 ]

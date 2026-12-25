@@ -16,6 +16,9 @@ workspace/output/*
 /models/
 .paddlex/
 .paddleocr/
+.env
+.env.test
+!.env.example
 *.log
 .DS_Store
 Thumbs.db

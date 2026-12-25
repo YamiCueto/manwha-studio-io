@@ -1,0 +1,1038 @@
+[
+  {
+    "filename": "ind_broken_balloon_01.png",
+    "category": "broken_contour_balloon",
+    "format": "PNG",
+    "width": 780,
+    "height": 900,
+    "reading_order": "ltr",
+    "language": "es",
+    "panels": [
+      {
+        "bbox": [
+          40,
+          40,
+          740,
+          420
+        ],
+        "reading_order": 1,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          40,
+          480,
+          740,
+          860
+        ],
+        "reading_order": 2,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [
+      {
+        "bbox": [
+          90,
+          90,
+          380,
+          210
+        ],
+        "kind": "oval_balloon",
+        "closed": false
+      },
+      {
+        "bbox": [
+          340,
+          560,
+          660,
+          690
+        ],
+        "kind": "oval_balloon",
+        "closed": false
+      }
+    ],
+    "texts": [
+      {
+        "region_id": "gt_001",
+        "bbox": [
+          177,
+          143,
+          292,
+          165
+        ],
+        "text": "Espera aqui",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      },
+      {
+        "region_id": "gt_002",
+        "bbox": [
+          434,
+          618,
+          566,
+          640
+        ],
+        "text": "No puedo ver",
+        "expected_panel_order": 2,
+        "status": "assigned"
+      }
+    ]
+  },
+  {
+    "filename": "ind_broken_balloon_02.png",
+    "category": "broken_contour_balloon",
+    "format": "PNG",
+    "width": 780,
+    "height": 900,
+    "reading_order": "ltr",
+    "language": "es",
+    "panels": [
+      {
+        "bbox": [
+          40,
+          40,
+          740,
+          420
+        ],
+        "reading_order": 1,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          40,
+          480,
+          740,
+          860
+        ],
+        "reading_order": 2,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [
+      {
+        "bbox": [
+          90,
+          90,
+          380,
+          210
+        ],
+        "kind": "oval_balloon",
+        "closed": false
+      },
+      {
+        "bbox": [
+          340,
+          560,
+          660,
+          690
+        ],
+        "kind": "oval_balloon",
+        "closed": false
+      }
+    ],
+    "texts": [
+      {
+        "region_id": "gt_001",
+        "bbox": [
+          177,
+          143,
+          292,
+          165
+        ],
+        "text": "Espera aqui",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      },
+      {
+        "region_id": "gt_002",
+        "bbox": [
+          434,
+          618,
+          566,
+          640
+        ],
+        "text": "No puedo ver",
+        "expected_panel_order": 2,
+        "status": "assigned"
+      }
+    ]
+  },
+  {
+    "filename": "ind_broken_balloon_03.png",
+    "category": "broken_contour_balloon",
+    "format": "PNG",
+    "width": 780,
+    "height": 900,
+    "reading_order": "ltr",
+    "language": "es",
+    "panels": [
+      {
+        "bbox": [
+          40,
+          40,
+          740,
+          420
+        ],
+        "reading_order": 1,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          40,
+          480,
+          740,
+          860
+        ],
+        "reading_order": 2,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [
+      {
+        "bbox": [
+          90,
+          90,
+          380,
+          210
+        ],
+        "kind": "oval_balloon",
+        "closed": false
+      },
+      {
+        "bbox": [
+          340,
+          560,
+          660,
+          690
+        ],
+        "kind": "oval_balloon",
+        "closed": false
+      }
+    ],
+    "texts": [
+      {
+        "region_id": "gt_001",
+        "bbox": [
+          177,
+          143,
+          292,
+          165
+        ],
+        "text": "Espera aqui",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      },
+      {
+        "region_id": "gt_002",
+        "bbox": [
+          434,
+          618,
+          566,
+          640
+        ],
+        "text": "No puedo ver",
+        "expected_panel_order": 2,
+        "status": "assigned"
+      }
+    ]
+  },
+  {
+    "filename": "ind_crossing_balloon_01.webp",
+    "category": "crossing_balloon",
+    "format": "WEBP",
+    "width": 780,
+    "height": 880,
+    "reading_order": "ltr",
+    "language": "en",
+    "panels": [
+      {
+        "bbox": [
+          45,
+          45,
+          735,
+          415
+        ],
+        "reading_order": 1,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          45,
+          465,
+          735,
+          835
+        ],
+        "reading_order": 2,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [
+      {
+        "bbox": [
+          240,
+          360,
+          540,
+          520
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      }
+    ],
+    "texts": [
+      {
+        "region_id": "gt_001",
+        "bbox": [
+          313,
+          433,
+          467,
+          455
+        ],
+        "text": "Stop right there",
+        "expected_panel_order": null,
+        "status": "ambiguous"
+      }
+    ]
+  },
+  {
+    "filename": "ind_crossing_balloon_02.webp",
+    "category": "crossing_balloon",
+    "format": "WEBP",
+    "width": 780,
+    "height": 880,
+    "reading_order": "ltr",
+    "language": "en",
+    "panels": [
+      {
+        "bbox": [
+          45,
+          45,
+          735,
+          415
+        ],
+        "reading_order": 1,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          45,
+          465,
+          735,
+          835
+        ],
+        "reading_order": 2,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [
+      {
+        "bbox": [
+          240,
+          360,
+          540,
+          520
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      }
+    ],
+    "texts": [
+      {
+        "region_id": "gt_001",
+        "bbox": [
+          313,
+          433,
+          467,
+          455
+        ],
+        "text": "Stop right there",
+        "expected_panel_order": null,
+        "status": "ambiguous"
+      }
+    ]
+  },
+  {
+    "filename": "ind_complex_bg_01.jpg",
+    "category": "complex_bg",
+    "format": "JPEG",
+    "width": 800,
+    "height": 880,
+    "reading_order": "ltr",
+    "language": "en",
+    "panels": [
+      {
+        "bbox": [
+          35,
+          35,
+          765,
+          410
+        ],
+        "reading_order": 1,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          35,
+          470,
+          765,
+          845
+        ],
+        "reading_order": 2,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [
+      {
+        "bbox": [
+          80,
+          95,
+          390,
+          215
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          400,
+          560,
+          710,
+          680
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      }
+    ],
+    "texts": [
+      {
+        "region_id": "gt_001",
+        "bbox": [
+          183,
+          150,
+          285,
+          167
+        ],
+        "text": "Watch out",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      },
+      {
+        "region_id": "gt_002",
+        "bbox": [
+          499,
+          613,
+          610,
+          635
+        ],
+        "text": "Behind you",
+        "expected_panel_order": 2,
+        "status": "assigned"
+      }
+    ]
+  },
+  {
+    "filename": "ind_complex_bg_02.jpg",
+    "category": "complex_bg",
+    "format": "JPEG",
+    "width": 800,
+    "height": 880,
+    "reading_order": "ltr",
+    "language": "en",
+    "panels": [
+      {
+        "bbox": [
+          35,
+          35,
+          765,
+          410
+        ],
+        "reading_order": 1,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          35,
+          470,
+          765,
+          845
+        ],
+        "reading_order": 2,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [
+      {
+        "bbox": [
+          80,
+          95,
+          390,
+          215
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          400,
+          560,
+          710,
+          680
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      }
+    ],
+    "texts": [
+      {
+        "region_id": "gt_001",
+        "bbox": [
+          183,
+          150,
+          285,
+          167
+        ],
+        "text": "Watch out",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      },
+      {
+        "region_id": "gt_002",
+        "bbox": [
+          499,
+          613,
+          610,
+          635
+        ],
+        "text": "Behind you",
+        "expected_panel_order": 2,
+        "status": "assigned"
+      }
+    ]
+  },
+  {
+    "filename": "ind_complex_bg_03.jpg",
+    "category": "complex_bg",
+    "format": "JPEG",
+    "width": 800,
+    "height": 880,
+    "reading_order": "ltr",
+    "language": "en",
+    "panels": [
+      {
+        "bbox": [
+          35,
+          35,
+          765,
+          410
+        ],
+        "reading_order": 1,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          35,
+          470,
+          765,
+          845
+        ],
+        "reading_order": 2,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [
+      {
+        "bbox": [
+          80,
+          95,
+          390,
+          215
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          400,
+          560,
+          710,
+          680
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      }
+    ],
+    "texts": [
+      {
+        "region_id": "gt_001",
+        "bbox": [
+          183,
+          150,
+          285,
+          167
+        ],
+        "text": "Watch out",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      },
+      {
+        "region_id": "gt_002",
+        "bbox": [
+          499,
+          613,
+          610,
+          635
+        ],
+        "text": "Behind you",
+        "expected_panel_order": 2,
+        "status": "assigned"
+      }
+    ]
+  },
+  {
+    "filename": "ind_irregular_sep_01.png",
+    "category": "irregular_separator",
+    "format": "PNG",
+    "width": 800,
+    "height": 900,
+    "reading_order": "ltr",
+    "language": "es",
+    "panels": [
+      {
+        "bbox": [
+          40,
+          40,
+          760,
+          420
+        ],
+        "reading_order": 1,
+        "category": "irregular"
+      },
+      {
+        "bbox": [
+          40,
+          450,
+          760,
+          860
+        ],
+        "reading_order": 2,
+        "category": "irregular"
+      }
+    ],
+    "dialogues": [],
+    "texts": []
+  },
+  {
+    "filename": "ind_irregular_sep_02.png",
+    "category": "irregular_separator",
+    "format": "PNG",
+    "width": 800,
+    "height": 900,
+    "reading_order": "ltr",
+    "language": "es",
+    "panels": [
+      {
+        "bbox": [
+          40,
+          40,
+          760,
+          420
+        ],
+        "reading_order": 1,
+        "category": "irregular"
+      },
+      {
+        "bbox": [
+          40,
+          450,
+          760,
+          860
+        ],
+        "reading_order": 2,
+        "category": "irregular"
+      }
+    ],
+    "dialogues": [],
+    "texts": []
+  },
+  {
+    "filename": "ind_overlapping_panels_01.png",
+    "category": "overlapping_panels",
+    "format": "PNG",
+    "width": 800,
+    "height": 860,
+    "reading_order": "ltr",
+    "language": "en",
+    "panels": [
+      {
+        "bbox": [
+          40,
+          40,
+          760,
+          820
+        ],
+        "reading_order": 1,
+        "category": "overlapping"
+      },
+      {
+        "bbox": [
+          400,
+          470,
+          730,
+          790
+        ],
+        "reading_order": 2,
+        "category": "overlapping"
+      }
+    ],
+    "dialogues": [
+      {
+        "bbox": [
+          90,
+          110,
+          380,
+          230
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      }
+    ],
+    "texts": [
+      {
+        "region_id": "gt_001",
+        "bbox": [
+          178,
+          167,
+          292,
+          183
+        ],
+        "text": "Hold the line",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      }
+    ]
+  },
+  {
+    "filename": "ind_overlapping_panels_02.png",
+    "category": "overlapping_panels",
+    "format": "PNG",
+    "width": 800,
+    "height": 860,
+    "reading_order": "ltr",
+    "language": "en",
+    "panels": [
+      {
+        "bbox": [
+          40,
+          40,
+          760,
+          820
+        ],
+        "reading_order": 1,
+        "category": "overlapping"
+      },
+      {
+        "bbox": [
+          400,
+          470,
+          730,
+          790
+        ],
+        "reading_order": 2,
+        "category": "overlapping"
+      }
+    ],
+    "dialogues": [
+      {
+        "bbox": [
+          90,
+          110,
+          380,
+          230
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      }
+    ],
+    "texts": [
+      {
+        "region_id": "gt_001",
+        "bbox": [
+          178,
+          167,
+          292,
+          183
+        ],
+        "text": "Hold the line",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      }
+    ]
+  },
+  {
+    "filename": "ind_repeated_dialogue_01.png",
+    "category": "repeated_dialogue",
+    "format": "PNG",
+    "width": 800,
+    "height": 900,
+    "reading_order": "ltr",
+    "language": "es",
+    "panels": [
+      {
+        "bbox": [
+          40,
+          40,
+          760,
+          420
+        ],
+        "reading_order": 1,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          40,
+          480,
+          760,
+          860
+        ],
+        "reading_order": 2,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [
+      {
+        "bbox": [
+          80,
+          90,
+          320,
+          190
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          430,
+          230,
+          670,
+          330
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          220,
+          560,
+          470,
+          670
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      }
+    ],
+    "texts": [
+      {
+        "region_id": "gt_001",
+        "bbox": [
+          162,
+          135,
+          238,
+          152
+        ],
+        "text": "Silencio",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      },
+      {
+        "region_id": "gt_002",
+        "bbox": [
+          512,
+          275,
+          588,
+          292
+        ],
+        "text": "Silencio",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      },
+      {
+        "region_id": "gt_003",
+        "bbox": [
+          307,
+          610,
+          383,
+          627
+        ],
+        "text": "Silencio",
+        "expected_panel_order": 2,
+        "status": "assigned"
+      }
+    ]
+  },
+  {
+    "filename": "ind_repeated_dialogue_02.png",
+    "category": "repeated_dialogue",
+    "format": "PNG",
+    "width": 800,
+    "height": 900,
+    "reading_order": "ltr",
+    "language": "es",
+    "panels": [
+      {
+        "bbox": [
+          40,
+          40,
+          760,
+          420
+        ],
+        "reading_order": 1,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          40,
+          480,
+          760,
+          860
+        ],
+        "reading_order": 2,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [
+      {
+        "bbox": [
+          80,
+          90,
+          320,
+          190
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          430,
+          230,
+          670,
+          330
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          220,
+          560,
+          470,
+          670
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      }
+    ],
+    "texts": [
+      {
+        "region_id": "gt_001",
+        "bbox": [
+          162,
+          135,
+          238,
+          152
+        ],
+        "text": "Silencio",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      },
+      {
+        "region_id": "gt_002",
+        "bbox": [
+          512,
+          275,
+          588,
+          292
+        ],
+        "text": "Silencio",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      },
+      {
+        "region_id": "gt_003",
+        "bbox": [
+          307,
+          610,
+          383,
+          627
+        ],
+        "text": "Silencio",
+        "expected_panel_order": 2,
+        "status": "assigned"
+      }
+    ]
+  },
+  {
+    "filename": "ind_no_balloons_01.webp",
+    "category": "no_balloons",
+    "format": "WEBP",
+    "width": 800,
+    "height": 900,
+    "reading_order": "ltr",
+    "language": "en",
+    "panels": [
+      {
+        "bbox": [
+          40,
+          40,
+          760,
+          420
+        ],
+        "reading_order": 1,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          40,
+          480,
+          760,
+          860
+        ],
+        "reading_order": 2,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [],
+    "texts": []
+  },
+  {
+    "filename": "ind_no_balloons_02.webp",
+    "category": "no_balloons",
+    "format": "WEBP",
+    "width": 800,
+    "height": 900,
+    "reading_order": "ltr",
+    "language": "en",
+    "panels": [
+      {
+        "bbox": [
+          40,
+          40,
+          760,
+          420
+        ],
+        "reading_order": 1,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          40,
+          480,
+          760,
+          860
+        ],
+        "reading_order": 2,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [],
+    "texts": []
+  }
+]

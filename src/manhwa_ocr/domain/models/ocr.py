@@ -160,6 +160,7 @@ class ExtractionRequest:
     language: SupportedLanguage
     min_confidence: float = 0.80
     device: str = "cpu"
+    run_id: str | None = None
 
     def __post_init__(self) -> None:
         if not 0.0 <= self.min_confidence <= 1.0:

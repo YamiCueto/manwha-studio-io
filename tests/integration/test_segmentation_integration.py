@@ -52,7 +52,10 @@ def test_cli_segment_without_ocr_handles_layouts_and_preserves_input(
     assert hashlib.sha256(input_path.read_bytes()).hexdigest() == before_sha
 
     stem = input_path.stem
-    bundle_dir = tmp_path / stem
+    runs_dir = tmp_path / "runs"
+    run_dirs = [p for p in runs_dir.iterdir() if p.is_dir()]
+    assert len(run_dirs) == 1
+    bundle_dir = run_dirs[0]
     manifest_path = bundle_dir / f"{stem}.segmentation.json"
     annotated_path = bundle_dir / f"{stem}.annotated.png"
     assert manifest_path.exists()
@@ -96,7 +99,9 @@ def test_cli_segment_with_offline_ocr_associates_spanish_text(tmp_path: Path) ->
     )
     assert code == 0
 
-    manifest_path = tmp_path / "dev_dialogue_mixed" / "dev_dialogue_mixed.segmentation.json"
+    run_dirs = [p for p in (tmp_path / "runs").iterdir() if p.is_dir()]
+    assert len(run_dirs) == 1
+    manifest_path = run_dirs[0] / "dev_dialogue_mixed.segmentation.json"
     parsed = SegmentationResult.model_validate(
         json.loads(manifest_path.read_text(encoding="utf-8"))
     )
