@@ -1,0 +1,398 @@
+{
+  "schema_version": "1.0.0",
+  "source": {
+    "filename": "eval_dialogue_mixed.png",
+    "width": 800,
+    "height": 1040
+  },
+  "reading_order": "ltr",
+  "engine": {
+    "name": "PaddleOCR",
+    "model": "PP-OCRv5",
+    "device": "cpu",
+    "language": "es"
+  },
+  "panels": [
+    {
+      "id": "panel_001",
+      "bbox": {
+        "x1": 40,
+        "y1": 40,
+        "x2": 760,
+        "y2": 480
+      },
+      "reading_order": 1,
+      "confidence": 0.94,
+      "detection_method": "gutter_projection+border_fit",
+      "has_clear_border": true,
+      "requires_review": false,
+      "crop_path": "panels/panel_001.png"
+    },
+    {
+      "id": "panel_002",
+      "bbox": {
+        "x1": 40,
+        "y1": 540,
+        "x2": 760,
+        "y2": 980
+      },
+      "reading_order": 2,
+      "confidence": 0.94,
+      "detection_method": "gutter_projection+border_fit",
+      "has_clear_border": true,
+      "requires_review": false,
+      "crop_path": "panels/panel_002.png"
+    }
+  ],
+  "dialogue_candidates": [
+    {
+      "id": "dialogue_001",
+      "bbox": {
+        "x1": 83,
+        "y1": 83,
+        "x2": 407,
+        "y2": 207
+      },
+      "kind": "oval_balloon",
+      "confidence": 0.95,
+      "panel_id": "panel_001",
+      "local_bbox": {
+        "x1": 43,
+        "y1": 43,
+        "x2": 367,
+        "y2": 167
+      },
+      "requires_review": true,
+      "detection_method": "heuristic_bright_region"
+    },
+    {
+      "id": "dialogue_002",
+      "bbox": {
+        "x1": 82,
+        "y1": 592,
+        "x2": 557,
+        "y2": 677
+      },
+      "kind": "narration_box",
+      "confidence": 0.95,
+      "panel_id": "panel_002",
+      "local_bbox": {
+        "x1": 42,
+        "y1": 52,
+        "x2": 517,
+        "y2": 137
+      },
+      "requires_review": true,
+      "detection_method": "heuristic_ccomp_interior"
+    },
+    {
+      "id": "dialogue_003",
+      "bbox": {
+        "x1": 423,
+        "y1": 743,
+        "x2": 717,
+        "y2": 907
+      },
+      "kind": "rectangular_balloon",
+      "confidence": 0.95,
+      "panel_id": "panel_002",
+      "local_bbox": {
+        "x1": 383,
+        "y1": 203,
+        "x2": 677,
+        "y2": 367
+      },
+      "requires_review": true,
+      "detection_method": "heuristic_bright_region"
+    },
+    {
+      "id": "dialogue_004",
+      "bbox": {
+        "x1": 516,
+        "y1": 318,
+        "x2": 597,
+        "y2": 347
+      },
+      "kind": "text_without_balloon",
+      "confidence": 0.9997,
+      "panel_id": "panel_001",
+      "local_bbox": {
+        "x1": 476,
+        "y1": 278,
+        "x2": 557,
+        "y2": 307
+      },
+      "requires_review": true,
+      "detection_method": "ocr_without_balloon"
+    }
+  ],
+  "text_associations": [
+    {
+      "region_id": "region_001",
+      "text": "Vamos ya",
+      "confidence": 0.9998,
+      "global_bbox": {
+        "x1": 184,
+        "y1": 130,
+        "x2": 304,
+        "y2": 167
+      },
+      "polygon": [
+        [
+          185,
+          130
+        ],
+        [
+          303,
+          134
+        ],
+        [
+          302,
+          166
+        ],
+        [
+          184,
+          161
+        ]
+      ],
+      "panel_id": "panel_001",
+      "local_bbox": {
+        "x1": 144,
+        "y1": 90,
+        "x2": 264,
+        "y2": 127
+      },
+      "local_polygon": [
+        [
+          145,
+          90
+        ],
+        [
+          263,
+          94
+        ],
+        [
+          262,
+          126
+        ],
+        [
+          144,
+          121
+        ]
+      ],
+      "dialogue_candidate_id": "dialogue_001",
+      "status": "assigned",
+      "reading_order": 1,
+      "overlap_ratio": 1.0,
+      "requires_review": false,
+      "candidate_panel_ids": [
+        "panel_001"
+      ]
+    },
+    {
+      "region_id": "region_002",
+      "text": "BOOM",
+      "confidence": 0.9997,
+      "global_bbox": {
+        "x1": 516,
+        "y1": 318,
+        "x2": 597,
+        "y2": 347
+      },
+      "polygon": [
+        [
+          516,
+          318
+        ],
+        [
+          596,
+          318
+        ],
+        [
+          596,
+          346
+        ],
+        [
+          516,
+          346
+        ]
+      ],
+      "panel_id": "panel_001",
+      "local_bbox": {
+        "x1": 476,
+        "y1": 278,
+        "x2": 557,
+        "y2": 307
+      },
+      "local_polygon": [
+        [
+          476,
+          278
+        ],
+        [
+          556,
+          278
+        ],
+        [
+          556,
+          306
+        ],
+        [
+          476,
+          306
+        ]
+      ],
+      "dialogue_candidate_id": "dialogue_004",
+      "status": "assigned",
+      "reading_order": 2,
+      "overlap_ratio": 1.0,
+      "requires_review": false,
+      "candidate_panel_ids": [
+        "panel_001"
+      ]
+    },
+    {
+      "region_id": "region_003",
+      "text": "Al dia siguiente",
+      "confidence": 0.9998,
+      "global_bbox": {
+        "x1": 236,
+        "y1": 624,
+        "x2": 402,
+        "y2": 652
+      },
+      "polygon": [
+        [
+          236,
+          624
+        ],
+        [
+          401,
+          624
+        ],
+        [
+          401,
+          651
+        ],
+        [
+          236,
+          651
+        ]
+      ],
+      "panel_id": "panel_002",
+      "local_bbox": {
+        "x1": 196,
+        "y1": 84,
+        "x2": 362,
+        "y2": 112
+      },
+      "local_polygon": [
+        [
+          196,
+          84
+        ],
+        [
+          361,
+          84
+        ],
+        [
+          361,
+          111
+        ],
+        [
+          196,
+          111
+        ]
+      ],
+      "dialogue_candidate_id": "dialogue_002",
+      "status": "assigned",
+      "reading_order": 3,
+      "overlap_ratio": 1.0,
+      "requires_review": false,
+      "candidate_panel_ids": [
+        "panel_002"
+      ]
+    },
+    {
+      "region_id": "region_004",
+      "text": "Entendido",
+      "confidence": 1.0,
+      "global_bbox": {
+        "x1": 512,
+        "y1": 815,
+        "x2": 627,
+        "y2": 844
+      },
+      "polygon": [
+        [
+          512,
+          815
+        ],
+        [
+          626,
+          815
+        ],
+        [
+          626,
+          843
+        ],
+        [
+          512,
+          843
+        ]
+      ],
+      "panel_id": "panel_002",
+      "local_bbox": {
+        "x1": 472,
+        "y1": 275,
+        "x2": 587,
+        "y2": 304
+      },
+      "local_polygon": [
+        [
+          472,
+          275
+        ],
+        [
+          586,
+          275
+        ],
+        [
+          586,
+          303
+        ],
+        [
+          472,
+          303
+        ]
+      ],
+      "dialogue_candidate_id": "dialogue_003",
+      "status": "assigned",
+      "reading_order": 4,
+      "overlap_ratio": 1.0,
+      "requires_review": false,
+      "candidate_panel_ids": [
+        "panel_002"
+      ]
+    }
+  ],
+  "warnings": [],
+  "metrics": {
+    "processing_time_ms": 14092,
+    "peak_memory_mb": 145.06,
+    "panels_detected": 2,
+    "panels_requiring_review": 0,
+    "dialogue_candidates_detected": 4,
+    "text_regions_detected": 4,
+    "text_regions_assigned": 4,
+    "text_regions_unassigned": 0,
+    "text_regions_ambiguous": 0,
+    "ocr_executed": true,
+    "ocr_processing_time_ms": 13883
+  },
+  "artifacts": {
+    "manifest": "eval_dialogue_mixed.segmentation.json",
+    "annotated_image": "eval_dialogue_mixed.annotated.png",
+    "panels_dir": "panels"
+  }
+}

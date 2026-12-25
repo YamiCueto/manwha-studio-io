@@ -1,53 +1,69 @@
-# ARCHITECTURE.md — Manhwa Studio IO (Sprint 0)
+# ARCHITECTURE.md — Manhwa Studio IO (Sprint 1)
 
 ## Visión general
 
-`manhwa-ocr` implementa una arquitectura hexagonal ligera (Ports & Adapters) orientada a reutilización futura desde una API local y nodos personalizados de ComfyUI sin acoplar la lógica de dominio al motor de inferencia ni al sistema de archivos.
+`manhwa-ocr` mantiene una arquitectura hexagonal ligera (Ports & Adapters) con dos casos de uso desacoplados:
+
+- `ExtractTextUseCase` (Sprint 0 — contrato OCR `1.0.0`, sin cambios incompatibles).
+- `SegmentPanelsUseCase` (Sprint 1 — contrato de segmentación `1.0.0`, separado del OCR).
 
 ```mermaid
 flowchart LR
-    CLI["interfaces/cli (argparse)"] --> UC["application/use_cases (ExtractTextUseCase)"]
-    UC --> P1["domain/ports: ImageReader"]
-    UC --> P2["domain/ports: ImagePreprocessor"]
-    UC --> P3["domain/ports: OcrEngine"]
-    UC --> P4["domain/ports: ReadingOrderResolver"]
-    UC --> P5["domain/ports: OcrResultRepository"]
-    UC --> P6["domain/ports: ImageAnnotator"]
-    P1 -.-> A1["PillowImageReader"]
-    P2 -.-> A2["AdaptiveImagePreprocessor"]
-    P3 -.-> A3["PaddleOcrEngine (PP-OCRv5 CPU)"]
-    P4 -.-> A4["TopToBottomLeftToRightResolver"]
-    P5 -.-> A5["JsonOcrResultRepository"]
-    P6 -.-> A6["PillowImageAnnotator"]
+    CLI["interfaces/cli (extract | segment)"] --> UC_OCR["ExtractTextUseCase"]
+    CLI --> UC_SEG["SegmentPanelsUseCase"]
+
+    UC_SEG --> IR["ImageReader"]
+    UC_SEG --> PD["PanelDetector"]
+    UC_SEG --> PR["PanelReadingOrderResolver"]
+    UC_SEG --> DD["DialogueCandidateDetector"]
+    UC_SEG --> OE["OcrEngine (opcional, lazy)"]
+    UC_SEG --> TA["TextRegionAssociator"]
+    UC_SEG --> PE["PanelImageExporter"]
+    UC_SEG --> SR["SegmentationResultRepository"]
+    UC_SEG --> SA["SegmentationAnnotator"]
+
+    IR -.-> A_IR["PillowImageReader"]
+    PD -.-> A_PD["OpenCvPanelDetector"]
+    PR -.-> A_PR["DefaultPanelReadingOrderResolver"]
+    DD -.-> A_DD["HeuristicDialogueCandidateDetector"]
+    OE -.-> A_OE["PaddleOcrEngine (PP-OCRv5 CPU)"]
+    TA -.-> A_TA["GeometricTextRegionAssociator"]
+    PE -.-> A_PE["PillowPanelImageExporter"]
+    SR -.-> A_SR["JsonSegmentationResultRepository"]
+    SA -.-> A_SA["PillowSegmentationAnnotator"]
 ```
 
-## Separación de responsabilidades
+## Capas y reglas de dependencia
 
 | Capa | Ruta | Responsabilidad | Dependencias permitidas |
 |---|---|---|---|
-| Dominio | `src/manhwa_ocr/domain/` | Entidades inmutables, errores, normalización de coordenadas y puertos (`Protocol`). | Stdlib + Pydantic |
-| Aplicación | `src/manhwa_ocr/application/` | Orquestación (`ExtractTextUseCase`), medición de tiempo, reglas de revisión y numeración. | Dominio |
-| Infraestructura | `src/manhwa_ocr/infrastructure/` | Adaptadores concretos para PaddleOCR 3.x, Pillow/NumPy y JSON UTF-8. | Dominio + librerías externas |
-| Interfaces | `src/manhwa_ocr/interfaces/` | Punto de entrada CLI, parseo de argumentos y mapeo de códigos de salida. | Aplicación + infraestructura (wiring) |
+| Dominio | `src/manhwa_ocr/domain/` | Modelos inmutables (`ocr.py`, `segmentation.py`), errores y puertos `Protocol`. | Stdlib + Pydantic |
+| Aplicación | `src/manhwa_ocr/application/` | Casos de uso `ExtractTextUseCase` y `SegmentPanelsUseCase`. | Dominio |
+| Infraestructura | `src/manhwa_ocr/infrastructure/` | Adaptadores `ocr/`, `imaging/`, `segmentation/` y `persistence/`. | Dominio + librerías externas |
+| Interfaces | `src/manhwa_ocr/interfaces/` | CLI `argparse` con subcomandos `extract` y `segment`, validación de flags y códigos de salida. | Aplicación + wiring lazy de infraestructura |
 
-## Flujo de datos
+## Contratos principales
 
-1. `PillowImageReader` valida existencia, extensión, formato real (`PNG`, `JPEG`, `WEBP`), dimensiones y ausencia de corrupción. Lee el archivo en modo solo lectura y entrega bytes RGB inmutables.
-2. `AdaptiveImagePreprocessor` conserva la imagen original o escala proporcionalmente si se configura `--max-side`, devolviendo `CoordinateTransform(scale_x, scale_y, offset_x, offset_y)`.
-3. `PaddleOcrEngine` ejecuta PaddleOCR 3.x / PP-OCRv5 en CPU. Para tiras verticales extensas (típicas de manhwa), segmenta verticalmente con solapamiento y deduplica detecciones en zonas superpuestas para evitar degradación por `limit_side_len`.
-4. `ExtractTextUseCase` normaliza todos los polígonos al espacio de coordenadas original, acota la confianza a `[0.0, 1.0]` y marca `requires_review = confidence < min_confidence`.
-5. `TopToBottomLeftToRightResolver` agrupa regiones por fila mediante solapamiento vertical y ordena cada fila de izquierda a derecha.
-6. `JsonOcrResultRepository` exporta el contrato JSON `1.0.0` en UTF-8 (`ensure_ascii=False`) de forma atómica.
-7. `PillowImageAnnotator` renderiza una copia diagnóstica PNG con polígonos, `#orden`, `id`, confianza y color diferenciado para revisión humana.
+### Coordenadas
 
-## Contratos clave
+- **OCR `1.0.0`**: polígonos de puntos enteros `[[x, y], ...]` en espacio global de la imagen original.
+- **Segmentación `1.0.0`**: `BoundingBox` en formato `xyxy` con límites máximos exclusivos (`0 <= x1 < x2 <= width`, `0 <= y1 < y2 <= height`).
+- Cada `PanelTextAssociation` diferencia explícitamente:
+  - `global_bbox` y `polygon` (imagen original).
+  - `local_bbox` y `local_polygon` (recorte de su `panel_id`, cuando está asignada o ambigua).
 
-- **Idiomas soportados**: `korean`, `japan`, `en`, `es`.
-- **Estado de clasificación en Sprint 0**: `type="unclassified"`, `speaker_id=null`.
-- **Inmutabilidad de entrada**: el archivo de origen nunca se sobrescribe ni modifica.
-- **Modo offline**: `--offline` configura `PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK=True` para operar estrictamente con modelos locales ya cacheados.
+### Aislamiento lazy de PaddleOCR
 
-## Extensibilidad futura (fuera del alcance del Sprint 0)
+- En `segment` sin `--ocr`, el factory nunca se invoca y `paddleocr` ni siquiera se importa.
+- En `segment` con `--ocr --offline`, se reutilizan `PaddleOcrEngine` y las validaciones estrictas de caché local del Sprint 0.1 (`PADDLE_PDX_CACHE_HOME` / `~/.paddlex/official_models/`).
 
-- Un futuro servicio HTTP (FastAPI) o nodo ComfyUI solo necesitará invocar `ExtractTextUseCase` inyectando los mismos adaptadores o nuevos (p. ej. GPU, segmentador de viñetas o clasificador de diálogos/onomatopeyas).
-- `ReadingOrderResolver` puede reemplazarse por un resolvedor específico para manga vertical (derecha a izquierda) sin tocar dominio ni caso de uso.
+### Política de revisión y no duplicación
+
+- Viñetas sin marco claro o con divisores internos ambiguos se marcan `requires_review=true`.
+- Todos los `DialogueCandidate` se emiten como provisionales (`requires_review=true`), diferenciando candidatos geométricos (`oval_balloon`, `rectangular_balloon`, `narration_box`) de `text_without_balloon`.
+- Regiones de texto fuera de viñetas se conservan como `status="unassigned"`, `panel_id=null`, `requires_review=true`.
+- Regiones solapando múltiples viñetas se marcan `status="ambiguous"` con `candidate_panel_ids` sin duplicar texto entre viñetas.
+
+### Paquete de salida de segmentación
+
+Todas las rutas dentro de `<stem>.segmentation.json` son relativas a `<output>/<stem>/` en formato POSIX (`panels/panel_001.png`, `<stem>.annotated.png`).

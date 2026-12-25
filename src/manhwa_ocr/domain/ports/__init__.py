@@ -4,12 +4,28 @@ from manhwa_ocr.domain.ports.image_reader import ImageReader
 from manhwa_ocr.domain.ports.ocr_engine import OcrEngine
 from manhwa_ocr.domain.ports.reading_order import ReadingOrderResolver
 from manhwa_ocr.domain.ports.repository import OcrResultRepository
+from manhwa_ocr.domain.ports.segmentation import (
+    DialogueCandidateDetector,
+    PanelDetector,
+    PanelImageExporter,
+    PanelReadingOrderResolver,
+    SegmentationAnnotator,
+    SegmentationResultRepository,
+    TextRegionAssociator,
+)
 
 __all__ = [
+    "DialogueCandidateDetector",
     "ImageAnnotator",
     "ImagePreprocessor",
     "ImageReader",
     "OcrEngine",
     "OcrResultRepository",
+    "PanelDetector",
+    "PanelImageExporter",
+    "PanelReadingOrderResolver",
     "ReadingOrderResolver",
+    "SegmentationAnnotator",
+    "SegmentationResultRepository",
+    "TextRegionAssociator",
 ]

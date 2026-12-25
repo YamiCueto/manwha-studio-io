@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "source": {
+    "filename": "dev_ambiguous_divider.png",
+    "width": 800,
+    "height": 1200
+  },
+  "reading_order": "ltr",
+  "engine": null,
+  "panels": [
+    {
+      "id": "panel_001",
+      "bbox": {
+        "x1": 40,
+        "y1": 40,
+        "x2": 761,
+        "y2": 1160
+      },
+      "reading_order": 1,
+      "confidence": 0.58,
+      "detection_method": "content_region+ambiguous",
+      "has_clear_border": true,
+      "requires_review": true,
+      "crop_path": "panels/panel_001.png"
+    }
+  ],
+  "dialogue_candidates": [],
+  "text_associations": [],
+  "warnings": [
+    "Ambiguous internal transition detected inside (40,40,761,1160)."
+  ],
+  "metrics": {
+    "processing_time_ms": 117,
+    "peak_memory_mb": 21.57,
+    "panels_detected": 1,
+    "panels_requiring_review": 1,
+    "dialogue_candidates_detected": 0,
+    "text_regions_detected": 0,
+    "text_regions_assigned": 0,
+    "text_regions_unassigned": 0,
+    "text_regions_ambiguous": 0,
+    "ocr_executed": false,
+    "ocr_processing_time_ms": 0
+  },
+  "artifacts": {
+    "manifest": "dev_ambiguous_divider.segmentation.json",
+    "annotated_image": "dev_ambiguous_divider.annotated.png",
+    "panels_dir": "panels"
+  }
+}

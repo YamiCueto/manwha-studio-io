@@ -1,34 +1,27 @@
-# Manhwa Studio IO — `manhwa-ocr` (Sprint 0)
+# Manhwa Studio IO — `manhwa-ocr` (Sprint 1)
 
-Motor OCR local, modular y extensible para procesar ilustraciones, manga y manhwa mediante PaddleOCR 3.x / PP-OCRv5 sobre CPU, con arquitectura hexagonal ligera y contratos explícitos en Pydantic.
+Plataforma local, modular y extensible para procesamiento de ilustraciones, manga y manhwa: extracción OCR (PaddleOCR 3.x / PP-OCRv5 en CPU), segmentación de viñetas (OpenCV + NumPy), detección heurística provisional de globos/cuadros de narración y asociación geométrica texto-viñeta con arquitectura hexagonal ligera y contratos explícitos en Pydantic.
 
 ## Requisitos previos
 
 - Windows 11 x64 (probado en build `26300`).
 - Python `3.12` x64 (aislado en `.venv`; no compatible con Python `3.14` en wheels actuales de PaddlePaddle).
-- Sin GPU requerida para inferencia OCR (ejecución CPU local).
+- Ejecución CPU local (la GPU queda reservada para generación audiovisual en ComfyUI).
 - ComfyUI no se modifica ni se requiere para ejecutar este motor.
 
 ## Instalación reproducible
 
 ```powershell
-# Opcional si no tienes Python 3.12 instalado localmente:
 uv python install 3.12
-
-# Crear entorno virtual aislado
 uv venv .venv --python 3.12 --seed
-
-# Instalar PaddlePaddle CPU desde el índice oficial
 .\.venv\Scripts\python.exe -m pip install paddlepaddle==3.4.0 -i https://www.paddlepaddle.org.cn/packages/stable/cpu/
-
-# Instalar dependencias fijadas (excluir paddlepaddle si ya se instaló desde índice oficial)
 .\.venv\Scripts\python.exe -m pip install -r requirements.lock --extra-index-url https://www.paddlepaddle.org.cn/packages/stable/cpu/
-
-# Instalar el paquete en modo editable sin re-resolver versiones
 .\.venv\Scripts\python.exe -m pip install -e . --no-deps --no-build-isolation
 ```
 
 ## Uso por CLI
+
+### 1. Extracción OCR (`extract` — contrato `1.0.0`)
 
 ```powershell
 .\.venv\Scripts\python.exe -m manhwa_ocr extract `
@@ -36,28 +29,68 @@ uv venv .venv --python 3.12 --seed
   --lang korean `
   --output "workspace/output" `
   --min-confidence 0.80 `
-  --device cpu
+  --device cpu `
+  --offline
 ```
 
-Opciones adicionales:
+Salidas: `workspace/output/<stem>.ocr.json` y `workspace/output/<stem>.annotated.png`.
 
-- `--max-side N`: escala proporcionalmente la imagen antes del OCR si excede `N` px (las coordenadas del JSON siempre referencian la imagen original).
-- `--offline`: omite comprobaciones de hosters remotos (`PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK=True`) y exige modelos cacheados en local.
-- `--help`: muestra la ayuda completa.
+### 2. Segmentación de viñetas (`segment` — contrato `1.0.0`)
 
-Salidas generadas:
+Sin cargar modelos de IA (no importa `paddleocr`):
+
+```powershell
+.\.venv\Scripts\python.exe -m manhwa_ocr segment `
+  --input "workspace/input/panel.webp" `
+  --output "workspace/output" `
+  --reading-order ltr `
+  --detect-dialogue `
+  --offline
+```
+
+Con OCR local y asociación de regiones de texto:
+
+```powershell
+.\.venv\Scripts\python.exe -m manhwa_ocr segment `
+  --input "workspace/input/panel.webp" `
+  --output "workspace/output" `
+  --reading-order ltr `
+  --detect-dialogue `
+  --ocr `
+  --lang es `
+  --min-confidence 0.80 `
+  --offline
+```
+
+Salidas generadas (todas las rutas internas del manifiesto son relativas a `<output>/<stem>/`):
 
 ```text
 workspace/output/
-├── sample.ocr.json
-└── sample.annotated.png
+└── <stem>/
+    ├── <stem>.segmentation.json
+    ├── <stem>.annotated.png
+    └── panels/
+        ├── panel_001.png
+        ├── panel_002.png
+        └── panel_003.png
 ```
 
-Idiomas soportados en Sprint 0: `korean`, `japan`, `en`, `es`.
+### Códigos de salida CLI
 
-## Modelos locales cacheados
+| Código | Significado |
+|---:|---|
+| `0` | Ejecución correcta |
+| `1` | Error general de dominio o validación |
+| `2` | Combinación inválida de argumentos o imagen de entrada faltante/inválida/corrupta |
+| `3` | Idioma no soportado |
+| `4` | Fallo de inferencia OCR o modelos locales faltantes en modo `--offline` |
+| `5` | Error de persistencia al escribir salidas |
 
-Ubicación: `%USERPROFILE%\.paddlex\official_models\`
+Idiomas soportados: `korean`, `japan`, `en`, `es`. Direcciones de lectura de viñetas: `ltr`, `rtl`.
+
+## Modelos OCR cacheados localmente
+
+Ubicación: `%USERPROFILE%\.paddlex\official_models\` (variable opcional `PADDLE_PDX_CACHE_HOME`).
 
 | Modelo | Rol | Tamaño |
 |---|---|---:|
@@ -67,32 +100,29 @@ Ubicación: `%USERPROFILE%\.paddlex\official_models\`
 | `latin_PP-OCRv5_mobile_rec` | Reconocimiento `es` | 7.84 MB |
 | `en_PP-OCRv5_mobile_rec` | Reconocimiento `en` | 7.64 MB |
 
-## Pruebas y calidad
+## Pruebas, benchmarks y calidad
 
 ```powershell
-# Generar fixtures sintéticos
 .\.venv\Scripts\python.exe scripts/generate_fixtures.py
-
-# Pruebas unitarias
+.\.venv\Scripts\python.exe scripts/generate_segmentation_fixtures.py
 .\.venv\Scripts\python.exe -m pytest tests/unit -v
-
-# Pruebas de integración (inferencia real offline)
 .\.venv\Scripts\python.exe -m pytest tests/integration -m integration -v
-
-# Medir línea base CER y tiempos
 .\.venv\Scripts\python.exe scripts/measure_baseline.py
-
-# Análisis estático
+.\.venv\Scripts\python.exe scripts/measure_segmentation_baseline.py
 .\.venv\Scripts\python.exe -m ruff check src tests scripts
 ```
 
 ## Documentación
 
-- [AGENTS.md](AGENTS.md) — reglas operativas y convenciones.
-- [ARCHITECTURE.md](ARCHITECTURE.md) — capas, puertos y flujo de datos.
-- [docs/ADR-001-OCR-ENGINE.md](docs/ADR-001-OCR-ENGINE.md) — decisiones técnicas de PaddleOCR 3.x / PP-OCRv5.
-- [docs/SPRINT_00_REPORT.md](docs/SPRINT_00_REPORT.md) — auditoría, métricas reales, incidencias y validación final.
+- [AGENTS.md](AGENTS.md)
+- [ARCHITECTURE.md](ARCHITECTURE.md)
+- [docs/ADR-001-OCR-ENGINE.md](docs/ADR-001-OCR-ENGINE.md)
+- [docs/ADR-002-PANEL-SEGMENTATION.md](docs/ADR-002-PANEL-SEGMENTATION.md)
+- [docs/SPRINT_00_REPORT.md](docs/SPRINT_00_REPORT.md)
+- [docs/SPRINT_00_1_REPORT.md](docs/SPRINT_00_1_REPORT.md)
+- [docs/SPRINT_01_REPORT.md](docs/SPRINT_01_REPORT.md)
+- Evidencias conservadas: `docs/evidence/sprint-00/` y `docs/evidence/sprint-01/`.
 
-## Alcance
+## Alcance actual
 
-No incluye todavía segmentación de viñetas, detección de bocadillos, identificación de personajes, traducción, inpainting, TTS, animación, nodos ComfyUI ni interfaz gráfica. Toda región exportada inicia como `type: "unclassified"` y `speaker_id: null`.
+No incluye todavía editor gráfico de diálogos, identificación de personajes, traducción automática, eliminación de texto, TTS, animación, nodos ComfyUI ni modelos neuronales de segmentación. La licencia del proyecto sigue pendiente de autorización explícita.

@@ -1,0 +1,139 @@
+{
+  "schema_version": "1.0.0",
+  "source": {
+    "filename": "eval_two_column_rtl.webp",
+    "width": 800,
+    "height": 920
+  },
+  "reading_order": "rtl",
+  "engine": null,
+  "panels": [
+    {
+      "id": "panel_001",
+      "bbox": {
+        "x1": 420,
+        "y1": 40,
+        "x2": 760,
+        "y2": 420
+      },
+      "reading_order": 1,
+      "confidence": 0.94,
+      "detection_method": "gutter_projection+border_fit",
+      "has_clear_border": true,
+      "requires_review": false,
+      "crop_path": "panels/panel_001.png"
+    },
+    {
+      "id": "panel_002",
+      "bbox": {
+        "x1": 40,
+        "y1": 40,
+        "x2": 380,
+        "y2": 420
+      },
+      "reading_order": 2,
+      "confidence": 0.94,
+      "detection_method": "gutter_projection+border_fit",
+      "has_clear_border": true,
+      "requires_review": false,
+      "crop_path": "panels/panel_002.png"
+    },
+    {
+      "id": "panel_003",
+      "bbox": {
+        "x1": 40,
+        "y1": 470,
+        "x2": 760,
+        "y2": 860
+      },
+      "reading_order": 3,
+      "confidence": 0.94,
+      "detection_method": "gutter_projection+border_fit",
+      "has_clear_border": true,
+      "requires_review": false,
+      "crop_path": "panels/panel_003.png"
+    }
+  ],
+  "dialogue_candidates": [
+    {
+      "id": "dialogue_001",
+      "bbox": {
+        "x1": 453,
+        "y1": 83,
+        "x2": 707,
+        "y2": 172
+      },
+      "kind": "oval_balloon",
+      "confidence": 0.95,
+      "panel_id": "panel_001",
+      "local_bbox": {
+        "x1": 33,
+        "y1": 43,
+        "x2": 287,
+        "y2": 132
+      },
+      "requires_review": true,
+      "detection_method": "heuristic_bright_region"
+    },
+    {
+      "id": "dialogue_002",
+      "bbox": {
+        "x1": 73,
+        "y1": 83,
+        "x2": 327,
+        "y2": 172
+      },
+      "kind": "oval_balloon",
+      "confidence": 0.95,
+      "panel_id": "panel_002",
+      "local_bbox": {
+        "x1": 33,
+        "y1": 43,
+        "x2": 287,
+        "y2": 132
+      },
+      "requires_review": true,
+      "detection_method": "heuristic_bright_region"
+    },
+    {
+      "id": "dialogue_003",
+      "bbox": {
+        "x1": 73,
+        "y1": 513,
+        "x2": 327,
+        "y2": 602
+      },
+      "kind": "oval_balloon",
+      "confidence": 0.95,
+      "panel_id": "panel_003",
+      "local_bbox": {
+        "x1": 33,
+        "y1": 43,
+        "x2": 287,
+        "y2": 132
+      },
+      "requires_review": true,
+      "detection_method": "heuristic_bright_region"
+    }
+  ],
+  "text_associations": [],
+  "warnings": [],
+  "metrics": {
+    "processing_time_ms": 161,
+    "peak_memory_mb": 14.24,
+    "panels_detected": 3,
+    "panels_requiring_review": 0,
+    "dialogue_candidates_detected": 3,
+    "text_regions_detected": 0,
+    "text_regions_assigned": 0,
+    "text_regions_unassigned": 0,
+    "text_regions_ambiguous": 0,
+    "ocr_executed": false,
+    "ocr_processing_time_ms": 0
+  },
+  "artifacts": {
+    "manifest": "eval_two_column_rtl.segmentation.json",
+    "annotated_image": "eval_two_column_rtl.annotated.png",
+    "panels_dir": "panels"
+  }
+}

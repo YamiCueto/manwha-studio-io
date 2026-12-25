@@ -1,0 +1,529 @@
+{
+  "schema_version": "1.0.0",
+  "source": {
+    "filename": "eval_tall_strip_11200.webp",
+    "width": 690,
+    "height": 11200
+  },
+  "reading_order": "ltr",
+  "engine": null,
+  "panels": [
+    {
+      "id": "panel_001",
+      "bbox": {
+        "x1": 45,
+        "y1": 80,
+        "x2": 645,
+        "y2": 800
+      },
+      "reading_order": 1,
+      "confidence": 0.94,
+      "detection_method": "gutter_projection+border_fit",
+      "has_clear_border": true,
+      "requires_review": false,
+      "crop_path": "panels/panel_001.png"
+    },
+    {
+      "id": "panel_002",
+      "bbox": {
+        "x1": 45,
+        "y1": 920,
+        "x2": 645,
+        "y2": 1640
+      },
+      "reading_order": 2,
+      "confidence": 0.94,
+      "detection_method": "gutter_projection+border_fit",
+      "has_clear_border": true,
+      "requires_review": false,
+      "crop_path": "panels/panel_002.png"
+    },
+    {
+      "id": "panel_003",
+      "bbox": {
+        "x1": 45,
+        "y1": 1760,
+        "x2": 645,
+        "y2": 2480
+      },
+      "reading_order": 3,
+      "confidence": 0.94,
+      "detection_method": "gutter_projection+border_fit",
+      "has_clear_border": true,
+      "requires_review": false,
+      "crop_path": "panels/panel_003.png"
+    },
+    {
+      "id": "panel_004",
+      "bbox": {
+        "x1": 45,
+        "y1": 2600,
+        "x2": 645,
+        "y2": 3320
+      },
+      "reading_order": 4,
+      "confidence": 0.94,
+      "detection_method": "gutter_projection+border_fit",
+      "has_clear_border": true,
+      "requires_review": false,
+      "crop_path": "panels/panel_004.png"
+    },
+    {
+      "id": "panel_005",
+      "bbox": {
+        "x1": 45,
+        "y1": 3440,
+        "x2": 645,
+        "y2": 4160
+      },
+      "reading_order": 5,
+      "confidence": 0.94,
+      "detection_method": "gutter_projection+border_fit",
+      "has_clear_border": true,
+      "requires_review": false,
+      "crop_path": "panels/panel_005.png"
+    },
+    {
+      "id": "panel_006",
+      "bbox": {
+        "x1": 45,
+        "y1": 4280,
+        "x2": 645,
+        "y2": 5000
+      },
+      "reading_order": 6,
+      "confidence": 0.94,
+      "detection_method": "gutter_projection+border_fit",
+      "has_clear_border": true,
+      "requires_review": false,
+      "crop_path": "panels/panel_006.png"
+    },
+    {
+      "id": "panel_007",
+      "bbox": {
+        "x1": 45,
+        "y1": 5120,
+        "x2": 645,
+        "y2": 5840
+      },
+      "reading_order": 7,
+      "confidence": 0.94,
+      "detection_method": "gutter_projection+border_fit",
+      "has_clear_border": true,
+      "requires_review": false,
+      "crop_path": "panels/panel_007.png"
+    },
+    {
+      "id": "panel_008",
+      "bbox": {
+        "x1": 45,
+        "y1": 5960,
+        "x2": 645,
+        "y2": 6680
+      },
+      "reading_order": 8,
+      "confidence": 0.94,
+      "detection_method": "gutter_projection+border_fit",
+      "has_clear_border": true,
+      "requires_review": false,
+      "crop_path": "panels/panel_008.png"
+    },
+    {
+      "id": "panel_009",
+      "bbox": {
+        "x1": 45,
+        "y1": 6800,
+        "x2": 645,
+        "y2": 7520
+      },
+      "reading_order": 9,
+      "confidence": 0.94,
+      "detection_method": "gutter_projection+border_fit",
+      "has_clear_border": true,
+      "requires_review": false,
+      "crop_path": "panels/panel_009.png"
+    },
+    {
+      "id": "panel_010",
+      "bbox": {
+        "x1": 45,
+        "y1": 7640,
+        "x2": 645,
+        "y2": 8360
+      },
+      "reading_order": 10,
+      "confidence": 0.94,
+      "detection_method": "gutter_projection+border_fit",
+      "has_clear_border": true,
+      "requires_review": false,
+      "crop_path": "panels/panel_010.png"
+    },
+    {
+      "id": "panel_011",
+      "bbox": {
+        "x1": 45,
+        "y1": 8480,
+        "x2": 645,
+        "y2": 9200
+      },
+      "reading_order": 11,
+      "confidence": 0.94,
+      "detection_method": "gutter_projection+border_fit",
+      "has_clear_border": true,
+      "requires_review": false,
+      "crop_path": "panels/panel_011.png"
+    },
+    {
+      "id": "panel_012",
+      "bbox": {
+        "x1": 45,
+        "y1": 9320,
+        "x2": 645,
+        "y2": 10040
+      },
+      "reading_order": 12,
+      "confidence": 0.94,
+      "detection_method": "gutter_projection+border_fit",
+      "has_clear_border": true,
+      "requires_review": false,
+      "crop_path": "panels/panel_012.png"
+    },
+    {
+      "id": "panel_013",
+      "bbox": {
+        "x1": 45,
+        "y1": 10160,
+        "x2": 645,
+        "y2": 10880
+      },
+      "reading_order": 13,
+      "confidence": 0.94,
+      "detection_method": "gutter_projection+border_fit",
+      "has_clear_border": true,
+      "requires_review": false,
+      "crop_path": "panels/panel_013.png"
+    }
+  ],
+  "dialogue_candidates": [
+    {
+      "id": "dialogue_001",
+      "bbox": {
+        "x1": 123,
+        "y1": 84,
+        "x2": 229,
+        "y2": 162
+      },
+      "kind": "oval_balloon",
+      "confidence": 0.95,
+      "panel_id": "panel_001",
+      "local_bbox": {
+        "x1": 78,
+        "y1": 4,
+        "x2": 184,
+        "y2": 82
+      },
+      "requires_review": true,
+      "detection_method": "heuristic_ccomp_interior"
+    },
+    {
+      "id": "dialogue_002",
+      "bbox": {
+        "x1": 108,
+        "y1": 138,
+        "x2": 472,
+        "y2": 232
+      },
+      "kind": "oval_balloon",
+      "confidence": 0.95,
+      "panel_id": "panel_001",
+      "local_bbox": {
+        "x1": 63,
+        "y1": 58,
+        "x2": 427,
+        "y2": 152
+      },
+      "requires_review": true,
+      "detection_method": "heuristic_bright_region"
+    },
+    {
+      "id": "dialogue_003",
+      "bbox": {
+        "x1": 55,
+        "y1": 199,
+        "x2": 554,
+        "y2": 700
+      },
+      "kind": "oval_balloon",
+      "confidence": 0.95,
+      "panel_id": "panel_001",
+      "local_bbox": {
+        "x1": 10,
+        "y1": 119,
+        "x2": 509,
+        "y2": 620
+      },
+      "requires_review": true,
+      "detection_method": "heuristic_ccomp_interior"
+    },
+    {
+      "id": "dialogue_004",
+      "bbox": {
+        "x1": 108,
+        "y1": 978,
+        "x2": 472,
+        "y2": 1072
+      },
+      "kind": "oval_balloon",
+      "confidence": 0.95,
+      "panel_id": "panel_002",
+      "local_bbox": {
+        "x1": 63,
+        "y1": 58,
+        "x2": 427,
+        "y2": 152
+      },
+      "requires_review": true,
+      "detection_method": "heuristic_bright_region"
+    },
+    {
+      "id": "dialogue_005",
+      "bbox": {
+        "x1": 108,
+        "y1": 1818,
+        "x2": 472,
+        "y2": 1912
+      },
+      "kind": "oval_balloon",
+      "confidence": 0.95,
+      "panel_id": "panel_003",
+      "local_bbox": {
+        "x1": 63,
+        "y1": 58,
+        "x2": 427,
+        "y2": 152
+      },
+      "requires_review": true,
+      "detection_method": "heuristic_bright_region"
+    },
+    {
+      "id": "dialogue_006",
+      "bbox": {
+        "x1": 108,
+        "y1": 2658,
+        "x2": 472,
+        "y2": 2752
+      },
+      "kind": "oval_balloon",
+      "confidence": 0.95,
+      "panel_id": "panel_004",
+      "local_bbox": {
+        "x1": 63,
+        "y1": 58,
+        "x2": 427,
+        "y2": 152
+      },
+      "requires_review": true,
+      "detection_method": "heuristic_bright_region"
+    },
+    {
+      "id": "dialogue_007",
+      "bbox": {
+        "x1": 108,
+        "y1": 3498,
+        "x2": 472,
+        "y2": 3592
+      },
+      "kind": "oval_balloon",
+      "confidence": 0.95,
+      "panel_id": "panel_005",
+      "local_bbox": {
+        "x1": 63,
+        "y1": 58,
+        "x2": 427,
+        "y2": 152
+      },
+      "requires_review": true,
+      "detection_method": "heuristic_bright_region"
+    },
+    {
+      "id": "dialogue_008",
+      "bbox": {
+        "x1": 108,
+        "y1": 4338,
+        "x2": 472,
+        "y2": 4432
+      },
+      "kind": "oval_balloon",
+      "confidence": 0.95,
+      "panel_id": "panel_006",
+      "local_bbox": {
+        "x1": 63,
+        "y1": 58,
+        "x2": 427,
+        "y2": 152
+      },
+      "requires_review": true,
+      "detection_method": "heuristic_bright_region"
+    },
+    {
+      "id": "dialogue_009",
+      "bbox": {
+        "x1": 108,
+        "y1": 5178,
+        "x2": 472,
+        "y2": 5272
+      },
+      "kind": "oval_balloon",
+      "confidence": 0.95,
+      "panel_id": "panel_007",
+      "local_bbox": {
+        "x1": 63,
+        "y1": 58,
+        "x2": 427,
+        "y2": 152
+      },
+      "requires_review": true,
+      "detection_method": "heuristic_bright_region"
+    },
+    {
+      "id": "dialogue_010",
+      "bbox": {
+        "x1": 108,
+        "y1": 6018,
+        "x2": 472,
+        "y2": 6112
+      },
+      "kind": "oval_balloon",
+      "confidence": 0.95,
+      "panel_id": "panel_008",
+      "local_bbox": {
+        "x1": 63,
+        "y1": 58,
+        "x2": 427,
+        "y2": 152
+      },
+      "requires_review": true,
+      "detection_method": "heuristic_bright_region"
+    },
+    {
+      "id": "dialogue_011",
+      "bbox": {
+        "x1": 108,
+        "y1": 6858,
+        "x2": 472,
+        "y2": 6952
+      },
+      "kind": "oval_balloon",
+      "confidence": 0.95,
+      "panel_id": "panel_009",
+      "local_bbox": {
+        "x1": 63,
+        "y1": 58,
+        "x2": 427,
+        "y2": 152
+      },
+      "requires_review": true,
+      "detection_method": "heuristic_bright_region"
+    },
+    {
+      "id": "dialogue_012",
+      "bbox": {
+        "x1": 108,
+        "y1": 7698,
+        "x2": 472,
+        "y2": 7792
+      },
+      "kind": "oval_balloon",
+      "confidence": 0.95,
+      "panel_id": "panel_010",
+      "local_bbox": {
+        "x1": 63,
+        "y1": 58,
+        "x2": 427,
+        "y2": 152
+      },
+      "requires_review": true,
+      "detection_method": "heuristic_bright_region"
+    },
+    {
+      "id": "dialogue_013",
+      "bbox": {
+        "x1": 108,
+        "y1": 8538,
+        "x2": 472,
+        "y2": 8632
+      },
+      "kind": "oval_balloon",
+      "confidence": 0.95,
+      "panel_id": "panel_011",
+      "local_bbox": {
+        "x1": 63,
+        "y1": 58,
+        "x2": 427,
+        "y2": 152
+      },
+      "requires_review": true,
+      "detection_method": "heuristic_bright_region"
+    },
+    {
+      "id": "dialogue_014",
+      "bbox": {
+        "x1": 108,
+        "y1": 9378,
+        "x2": 472,
+        "y2": 9472
+      },
+      "kind": "oval_balloon",
+      "confidence": 0.95,
+      "panel_id": "panel_012",
+      "local_bbox": {
+        "x1": 63,
+        "y1": 58,
+        "x2": 427,
+        "y2": 152
+      },
+      "requires_review": true,
+      "detection_method": "heuristic_bright_region"
+    },
+    {
+      "id": "dialogue_015",
+      "bbox": {
+        "x1": 108,
+        "y1": 10218,
+        "x2": 472,
+        "y2": 10312
+      },
+      "kind": "oval_balloon",
+      "confidence": 0.95,
+      "panel_id": "panel_013",
+      "local_bbox": {
+        "x1": 63,
+        "y1": 58,
+        "x2": 427,
+        "y2": 152
+      },
+      "requires_review": true,
+      "detection_method": "heuristic_bright_region"
+    }
+  ],
+  "text_associations": [],
+  "warnings": [],
+  "metrics": {
+    "processing_time_ms": 842,
+    "peak_memory_mb": 127.75,
+    "panels_detected": 13,
+    "panels_requiring_review": 0,
+    "dialogue_candidates_detected": 15,
+    "text_regions_detected": 0,
+    "text_regions_assigned": 0,
+    "text_regions_unassigned": 0,
+    "text_regions_ambiguous": 0,
+    "ocr_executed": false,
+    "ocr_processing_time_ms": 0
+  },
+  "artifacts": {
+    "manifest": "eval_tall_strip_11200.segmentation.json",
+    "annotated_image": "eval_tall_strip_11200.annotated.png",
+    "panels_dir": "panels"
+  }
+}

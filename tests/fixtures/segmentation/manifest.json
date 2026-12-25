@@ -1,0 +1,2644 @@
+[
+  {
+    "filename": "dev_single_panel.png",
+    "split": "dev",
+    "category": "bordered",
+    "format": "PNG",
+    "width": 800,
+    "height": 600,
+    "reading_order": "ltr",
+    "language": "es",
+    "expect_corrupt": false,
+    "expect_ambiguous": false,
+    "is_tall_strip": false,
+    "panels": [
+      {
+        "bbox": [
+          40,
+          40,
+          760,
+          560
+        ],
+        "reading_order": 1,
+        "has_clear_border": true,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [
+      {
+        "bbox": [
+          120,
+          100,
+          480,
+          250
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      }
+    ],
+    "texts": [
+      {
+        "bbox": [
+          236,
+          171,
+          363,
+          188
+        ],
+        "text": "Hola mundo",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      }
+    ]
+  },
+  {
+    "filename": "eval_single_panel.webp",
+    "split": "eval",
+    "category": "bordered",
+    "format": "WEBP",
+    "width": 800,
+    "height": 600,
+    "reading_order": "ltr",
+    "language": "es",
+    "expect_corrupt": false,
+    "expect_ambiguous": false,
+    "is_tall_strip": false,
+    "panels": [
+      {
+        "bbox": [
+          40,
+          40,
+          760,
+          560
+        ],
+        "reading_order": 1,
+        "has_clear_border": true,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [
+      {
+        "bbox": [
+          120,
+          100,
+          480,
+          250
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      }
+    ],
+    "texts": [
+      {
+        "bbox": [
+          236,
+          171,
+          363,
+          188
+        ],
+        "text": "Hola mundo",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      }
+    ]
+  },
+  {
+    "filename": "dev_multi_vertical_white.png",
+    "split": "dev",
+    "category": "bordered",
+    "format": "PNG",
+    "width": 800,
+    "height": 1360,
+    "reading_order": "ltr",
+    "language": "es",
+    "expect_corrupt": false,
+    "expect_ambiguous": false,
+    "is_tall_strip": false,
+    "panels": [
+      {
+        "bbox": [
+          40,
+          40,
+          760,
+          420
+        ],
+        "reading_order": 1,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          40,
+          480,
+          760,
+          860
+        ],
+        "reading_order": 2,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          40,
+          920,
+          760,
+          1300
+        ],
+        "reading_order": 3,
+        "has_clear_border": true,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [
+      {
+        "bbox": [
+          100,
+          85,
+          460,
+          195
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          100,
+          525,
+          460,
+          635
+        ],
+        "kind": "narration_box",
+        "closed": true
+      },
+      {
+        "bbox": [
+          100,
+          965,
+          460,
+          1075
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      }
+    ],
+    "texts": [
+      {
+        "bbox": [
+          203,
+          136,
+          356,
+          153
+        ],
+        "text": "Primera viñeta",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          198,
+          574,
+          362,
+          596
+        ],
+        "text": "Segunda viñeta",
+        "expected_panel_order": 2,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          204,
+          1016,
+          356,
+          1033
+        ],
+        "text": "Tercera viñeta",
+        "expected_panel_order": 3,
+        "status": "assigned"
+      }
+    ]
+  },
+  {
+    "filename": "eval_multi_vertical_white.webp",
+    "split": "eval",
+    "category": "bordered",
+    "format": "WEBP",
+    "width": 800,
+    "height": 1320,
+    "reading_order": "ltr",
+    "language": "es",
+    "expect_corrupt": false,
+    "expect_ambiguous": false,
+    "is_tall_strip": false,
+    "panels": [
+      {
+        "bbox": [
+          40,
+          40,
+          760,
+          400
+        ],
+        "reading_order": 1,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          40,
+          460,
+          760,
+          820
+        ],
+        "reading_order": 2,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          40,
+          880,
+          760,
+          1260
+        ],
+        "reading_order": 3,
+        "has_clear_border": true,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [
+      {
+        "bbox": [
+          100,
+          85,
+          460,
+          195
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          100,
+          505,
+          460,
+          615
+        ],
+        "kind": "narration_box",
+        "closed": true
+      },
+      {
+        "bbox": [
+          100,
+          925,
+          460,
+          1035
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      }
+    ],
+    "texts": [
+      {
+        "bbox": [
+          203,
+          136,
+          356,
+          153
+        ],
+        "text": "Primera viñeta",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          198,
+          554,
+          362,
+          576
+        ],
+        "text": "Segunda viñeta",
+        "expected_panel_order": 2,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          204,
+          976,
+          356,
+          993
+        ],
+        "text": "Tercera viñeta",
+        "expected_panel_order": 3,
+        "status": "assigned"
+      }
+    ]
+  },
+  {
+    "filename": "dev_varied_sizes.jpg",
+    "split": "dev",
+    "category": "bordered",
+    "format": "JPEG",
+    "width": 800,
+    "height": 1240,
+    "reading_order": "ltr",
+    "language": "en",
+    "expect_corrupt": false,
+    "expect_ambiguous": false,
+    "is_tall_strip": false,
+    "panels": [
+      {
+        "bbox": [
+          40,
+          40,
+          760,
+          260
+        ],
+        "reading_order": 1,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          40,
+          320,
+          760,
+          860
+        ],
+        "reading_order": 2,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          40,
+          920,
+          760,
+          1180
+        ],
+        "reading_order": 3,
+        "has_clear_border": true,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [
+      {
+        "bbox": [
+          100,
+          85,
+          460,
+          195
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          100,
+          365,
+          460,
+          475
+        ],
+        "kind": "narration_box",
+        "closed": true
+      },
+      {
+        "bbox": [
+          100,
+          965,
+          460,
+          1075
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      }
+    ],
+    "texts": [
+      {
+        "bbox": [
+          207,
+          134,
+          352,
+          156
+        ],
+        "text": "Wake up now",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          152,
+          414,
+          408,
+          436
+        ],
+        "text": "The city is changing fast",
+        "expected_panel_order": 2,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          231,
+          1014,
+          329,
+          1036
+        ],
+        "text": "Let us go",
+        "expected_panel_order": 3,
+        "status": "assigned"
+      }
+    ]
+  },
+  {
+    "filename": "eval_varied_sizes.png",
+    "split": "eval",
+    "category": "bordered",
+    "format": "PNG",
+    "width": 800,
+    "height": 1320,
+    "reading_order": "ltr",
+    "language": "en",
+    "expect_corrupt": false,
+    "expect_ambiguous": false,
+    "is_tall_strip": false,
+    "panels": [
+      {
+        "bbox": [
+          40,
+          40,
+          760,
+          300
+        ],
+        "reading_order": 1,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          40,
+          360,
+          760,
+          980
+        ],
+        "reading_order": 2,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          40,
+          1040,
+          760,
+          1260
+        ],
+        "reading_order": 3,
+        "has_clear_border": true,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [
+      {
+        "bbox": [
+          100,
+          85,
+          460,
+          195
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          100,
+          405,
+          460,
+          515
+        ],
+        "kind": "narration_box",
+        "closed": true
+      },
+      {
+        "bbox": [
+          100,
+          1085,
+          460,
+          1195
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      }
+    ],
+    "texts": [
+      {
+        "bbox": [
+          239,
+          136,
+          320,
+          153
+        ],
+        "text": "Hold on",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          95,
+          454,
+          464,
+          476
+        ],
+        "text": "Something approaches from above",
+        "expected_panel_order": 2,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          235,
+          1136,
+          324,
+          1153
+        ],
+        "text": "Run fast",
+        "expected_panel_order": 3,
+        "status": "assigned"
+      }
+    ]
+  },
+  {
+    "filename": "dev_black_gutter.png",
+    "split": "dev",
+    "category": "bordered",
+    "format": "PNG",
+    "width": 800,
+    "height": 1300,
+    "reading_order": "ltr",
+    "language": "en",
+    "expect_corrupt": false,
+    "expect_ambiguous": false,
+    "is_tall_strip": false,
+    "panels": [
+      {
+        "bbox": [
+          40,
+          40,
+          760,
+          400
+        ],
+        "reading_order": 1,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          40,
+          460,
+          760,
+          820
+        ],
+        "reading_order": 2,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          40,
+          880,
+          760,
+          1240
+        ],
+        "reading_order": 3,
+        "has_clear_border": true,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [
+      {
+        "bbox": [
+          110,
+          90,
+          460,
+          190
+        ],
+        "kind": "rectangular_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          110,
+          510,
+          460,
+          610
+        ],
+        "kind": "rectangular_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          110,
+          930,
+          460,
+          1030
+        ],
+        "kind": "rectangular_balloon",
+        "closed": true
+      }
+    ],
+    "texts": [
+      {
+        "bbox": [
+          218,
+          134,
+          352,
+          156
+        ],
+        "text": "Dark panel 1",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          218,
+          554,
+          352,
+          576
+        ],
+        "text": "Dark panel 2",
+        "expected_panel_order": 2,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          218,
+          974,
+          352,
+          996
+        ],
+        "text": "Dark panel 3",
+        "expected_panel_order": 3,
+        "status": "assigned"
+      }
+    ]
+  },
+  {
+    "filename": "eval_black_gutter.webp",
+    "split": "eval",
+    "category": "bordered",
+    "format": "WEBP",
+    "width": 800,
+    "height": 1300,
+    "reading_order": "ltr",
+    "language": "en",
+    "expect_corrupt": false,
+    "expect_ambiguous": false,
+    "is_tall_strip": false,
+    "panels": [
+      {
+        "bbox": [
+          40,
+          40,
+          760,
+          400
+        ],
+        "reading_order": 1,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          40,
+          460,
+          760,
+          820
+        ],
+        "reading_order": 2,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          40,
+          880,
+          760,
+          1240
+        ],
+        "reading_order": 3,
+        "has_clear_border": true,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [
+      {
+        "bbox": [
+          110,
+          90,
+          460,
+          190
+        ],
+        "kind": "rectangular_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          110,
+          510,
+          460,
+          610
+        ],
+        "kind": "rectangular_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          110,
+          930,
+          460,
+          1030
+        ],
+        "kind": "rectangular_balloon",
+        "closed": true
+      }
+    ],
+    "texts": [
+      {
+        "bbox": [
+          218,
+          134,
+          352,
+          156
+        ],
+        "text": "Dark panel 1",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          218,
+          554,
+          352,
+          576
+        ],
+        "text": "Dark panel 2",
+        "expected_panel_order": 2,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          218,
+          974,
+          352,
+          996
+        ],
+        "text": "Dark panel 3",
+        "expected_panel_order": 3,
+        "status": "assigned"
+      }
+    ]
+  },
+  {
+    "filename": "dev_two_column_ltr.png",
+    "split": "dev",
+    "category": "bordered",
+    "format": "PNG",
+    "width": 800,
+    "height": 920,
+    "reading_order": "ltr",
+    "language": "en",
+    "expect_corrupt": false,
+    "expect_ambiguous": false,
+    "is_tall_strip": false,
+    "panels": [
+      {
+        "bbox": [
+          40,
+          40,
+          380,
+          420
+        ],
+        "reading_order": 1,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          420,
+          40,
+          760,
+          420
+        ],
+        "reading_order": 2,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          40,
+          470,
+          760,
+          860
+        ],
+        "reading_order": 3,
+        "has_clear_border": true,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [
+      {
+        "bbox": [
+          70,
+          80,
+          330,
+          175
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          450,
+          80,
+          710,
+          175
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          70,
+          510,
+          330,
+          605
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      }
+    ],
+    "texts": [
+      {
+        "bbox": [
+          185,
+          124,
+          214,
+          141
+        ],
+        "text": "P1",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          565,
+          124,
+          594,
+          141
+        ],
+        "text": "P2",
+        "expected_panel_order": 2,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          185,
+          554,
+          214,
+          571
+        ],
+        "text": "P3",
+        "expected_panel_order": 3,
+        "status": "assigned"
+      }
+    ]
+  },
+  {
+    "filename": "eval_two_column_ltr.png",
+    "split": "eval",
+    "category": "bordered",
+    "format": "PNG",
+    "width": 800,
+    "height": 920,
+    "reading_order": "ltr",
+    "language": "en",
+    "expect_corrupt": false,
+    "expect_ambiguous": false,
+    "is_tall_strip": false,
+    "panels": [
+      {
+        "bbox": [
+          40,
+          40,
+          380,
+          420
+        ],
+        "reading_order": 1,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          420,
+          40,
+          760,
+          420
+        ],
+        "reading_order": 2,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          40,
+          470,
+          760,
+          860
+        ],
+        "reading_order": 3,
+        "has_clear_border": true,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [
+      {
+        "bbox": [
+          70,
+          80,
+          330,
+          175
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          450,
+          80,
+          710,
+          175
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          70,
+          510,
+          330,
+          605
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      }
+    ],
+    "texts": [
+      {
+        "bbox": [
+          185,
+          124,
+          214,
+          141
+        ],
+        "text": "P1",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          565,
+          124,
+          594,
+          141
+        ],
+        "text": "P2",
+        "expected_panel_order": 2,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          185,
+          554,
+          214,
+          571
+        ],
+        "text": "P3",
+        "expected_panel_order": 3,
+        "status": "assigned"
+      }
+    ]
+  },
+  {
+    "filename": "dev_two_column_rtl.webp",
+    "split": "dev",
+    "category": "bordered",
+    "format": "WEBP",
+    "width": 800,
+    "height": 920,
+    "reading_order": "rtl",
+    "language": "en",
+    "expect_corrupt": false,
+    "expect_ambiguous": false,
+    "is_tall_strip": false,
+    "panels": [
+      {
+        "bbox": [
+          420,
+          40,
+          760,
+          420
+        ],
+        "reading_order": 1,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          40,
+          40,
+          380,
+          420
+        ],
+        "reading_order": 2,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          40,
+          470,
+          760,
+          860
+        ],
+        "reading_order": 3,
+        "has_clear_border": true,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [
+      {
+        "bbox": [
+          450,
+          80,
+          710,
+          175
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          70,
+          80,
+          330,
+          175
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          70,
+          510,
+          330,
+          605
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      }
+    ],
+    "texts": [
+      {
+        "bbox": [
+          565,
+          124,
+          594,
+          141
+        ],
+        "text": "P1",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          185,
+          124,
+          214,
+          141
+        ],
+        "text": "P2",
+        "expected_panel_order": 2,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          185,
+          554,
+          214,
+          571
+        ],
+        "text": "P3",
+        "expected_panel_order": 3,
+        "status": "assigned"
+      }
+    ]
+  },
+  {
+    "filename": "eval_two_column_rtl.webp",
+    "split": "eval",
+    "category": "bordered",
+    "format": "WEBP",
+    "width": 800,
+    "height": 920,
+    "reading_order": "rtl",
+    "language": "en",
+    "expect_corrupt": false,
+    "expect_ambiguous": false,
+    "is_tall_strip": false,
+    "panels": [
+      {
+        "bbox": [
+          420,
+          40,
+          760,
+          420
+        ],
+        "reading_order": 1,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          40,
+          40,
+          380,
+          420
+        ],
+        "reading_order": 2,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          40,
+          470,
+          760,
+          860
+        ],
+        "reading_order": 3,
+        "has_clear_border": true,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [
+      {
+        "bbox": [
+          450,
+          80,
+          710,
+          175
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          70,
+          80,
+          330,
+          175
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          70,
+          510,
+          330,
+          605
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      }
+    ],
+    "texts": [
+      {
+        "bbox": [
+          565,
+          124,
+          594,
+          141
+        ],
+        "text": "P1",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          185,
+          124,
+          214,
+          141
+        ],
+        "text": "P2",
+        "expected_panel_order": 2,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          185,
+          554,
+          214,
+          571
+        ],
+        "text": "P3",
+        "expected_panel_order": 3,
+        "status": "assigned"
+      }
+    ]
+  },
+  {
+    "filename": "dev_frameless.png",
+    "split": "dev",
+    "category": "frameless",
+    "format": "PNG",
+    "width": 800,
+    "height": 900,
+    "reading_order": "ltr",
+    "language": "es",
+    "expect_corrupt": false,
+    "expect_ambiguous": false,
+    "is_tall_strip": false,
+    "panels": [
+      {
+        "bbox": [
+          50,
+          40,
+          750,
+          380
+        ],
+        "reading_order": 1,
+        "has_clear_border": false,
+        "category": "frameless"
+      },
+      {
+        "bbox": [
+          50,
+          460,
+          750,
+          820
+        ],
+        "reading_order": 2,
+        "has_clear_border": false,
+        "category": "frameless"
+      }
+    ],
+    "dialogues": [],
+    "texts": []
+  },
+  {
+    "filename": "eval_frameless.webp",
+    "split": "eval",
+    "category": "frameless",
+    "format": "WEBP",
+    "width": 800,
+    "height": 900,
+    "reading_order": "ltr",
+    "language": "es",
+    "expect_corrupt": false,
+    "expect_ambiguous": false,
+    "is_tall_strip": false,
+    "panels": [
+      {
+        "bbox": [
+          50,
+          40,
+          750,
+          380
+        ],
+        "reading_order": 1,
+        "has_clear_border": false,
+        "category": "frameless"
+      },
+      {
+        "bbox": [
+          50,
+          460,
+          750,
+          820
+        ],
+        "reading_order": 2,
+        "has_clear_border": false,
+        "category": "frameless"
+      }
+    ],
+    "dialogues": [],
+    "texts": []
+  },
+  {
+    "filename": "dev_dialogue_mixed.png",
+    "split": "dev",
+    "category": "dialogue_mixed",
+    "format": "PNG",
+    "width": 800,
+    "height": 1040,
+    "reading_order": "ltr",
+    "language": "es",
+    "expect_corrupt": false,
+    "expect_ambiguous": false,
+    "is_tall_strip": false,
+    "panels": [
+      {
+        "bbox": [
+          40,
+          40,
+          760,
+          480
+        ],
+        "reading_order": 1,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          40,
+          540,
+          760,
+          980
+        ],
+        "reading_order": 2,
+        "has_clear_border": true,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [
+      {
+        "bbox": [
+          80,
+          80,
+          410,
+          210
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          80,
+          590,
+          560,
+          680
+        ],
+        "kind": "narration_box",
+        "closed": true
+      },
+      {
+        "bbox": [
+          420,
+          740,
+          720,
+          910
+        ],
+        "kind": "rectangular_balloon",
+        "closed": true
+      }
+    ],
+    "texts": [
+      {
+        "bbox": [
+          192,
+          139,
+          298,
+          161
+        ],
+        "text": "Vamos ya",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          520,
+          325,
+          594,
+          342
+        ],
+        "text": "BOOM",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          238,
+          629,
+          399,
+          651
+        ],
+        "text": "Al dia siguiente",
+        "expected_panel_order": 2,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          517,
+          821,
+          623,
+          838
+        ],
+        "text": "Entendido",
+        "expected_panel_order": 2,
+        "status": "assigned"
+      }
+    ]
+  },
+  {
+    "filename": "eval_dialogue_mixed.png",
+    "split": "eval",
+    "category": "dialogue_mixed",
+    "format": "PNG",
+    "width": 800,
+    "height": 1040,
+    "reading_order": "ltr",
+    "language": "es",
+    "expect_corrupt": false,
+    "expect_ambiguous": false,
+    "is_tall_strip": false,
+    "panels": [
+      {
+        "bbox": [
+          40,
+          40,
+          760,
+          480
+        ],
+        "reading_order": 1,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          40,
+          540,
+          760,
+          980
+        ],
+        "reading_order": 2,
+        "has_clear_border": true,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [
+      {
+        "bbox": [
+          80,
+          80,
+          410,
+          210
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          80,
+          590,
+          560,
+          680
+        ],
+        "kind": "narration_box",
+        "closed": true
+      },
+      {
+        "bbox": [
+          420,
+          740,
+          720,
+          910
+        ],
+        "kind": "rectangular_balloon",
+        "closed": true
+      }
+    ],
+    "texts": [
+      {
+        "bbox": [
+          192,
+          139,
+          298,
+          161
+        ],
+        "text": "Vamos ya",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          520,
+          325,
+          594,
+          342
+        ],
+        "text": "BOOM",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          238,
+          629,
+          399,
+          651
+        ],
+        "text": "Al dia siguiente",
+        "expected_panel_order": 2,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          517,
+          821,
+          623,
+          838
+        ],
+        "text": "Entendido",
+        "expected_panel_order": 2,
+        "status": "assigned"
+      }
+    ]
+  },
+  {
+    "filename": "dev_outside_text.png",
+    "split": "dev",
+    "category": "outside_text",
+    "format": "PNG",
+    "width": 800,
+    "height": 1020,
+    "reading_order": "ltr",
+    "language": "en",
+    "expect_corrupt": false,
+    "expect_ambiguous": false,
+    "is_tall_strip": false,
+    "panels": [
+      {
+        "bbox": [
+          60,
+          90,
+          740,
+          470
+        ],
+        "reading_order": 1,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          60,
+          560,
+          740,
+          940
+        ],
+        "reading_order": 2,
+        "has_clear_border": true,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [],
+    "texts": [
+      {
+        "bbox": [
+          310,
+          29,
+          414,
+          51
+        ],
+        "text": "Chapter 1",
+        "expected_panel_order": null,
+        "status": "unassigned"
+      },
+      {
+        "bbox": [
+          280,
+          967,
+          450,
+          984
+        ],
+        "text": "To be continued",
+        "expected_panel_order": null,
+        "status": "unassigned"
+      }
+    ]
+  },
+  {
+    "filename": "eval_outside_text.webp",
+    "split": "eval",
+    "category": "outside_text",
+    "format": "WEBP",
+    "width": 800,
+    "height": 1020,
+    "reading_order": "ltr",
+    "language": "en",
+    "expect_corrupt": false,
+    "expect_ambiguous": false,
+    "is_tall_strip": false,
+    "panels": [
+      {
+        "bbox": [
+          60,
+          90,
+          740,
+          470
+        ],
+        "reading_order": 1,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          60,
+          560,
+          740,
+          940
+        ],
+        "reading_order": 2,
+        "has_clear_border": true,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [],
+    "texts": [
+      {
+        "bbox": [
+          310,
+          29,
+          414,
+          51
+        ],
+        "text": "Chapter 1",
+        "expected_panel_order": null,
+        "status": "unassigned"
+      },
+      {
+        "bbox": [
+          280,
+          967,
+          450,
+          984
+        ],
+        "text": "To be continued",
+        "expected_panel_order": null,
+        "status": "unassigned"
+      }
+    ]
+  },
+  {
+    "filename": "dev_empty_white.png",
+    "split": "dev",
+    "category": "empty",
+    "format": "PNG",
+    "width": 600,
+    "height": 800,
+    "reading_order": "ltr",
+    "language": "en",
+    "expect_corrupt": false,
+    "expect_ambiguous": false,
+    "is_tall_strip": false,
+    "panels": [],
+    "dialogues": [],
+    "texts": []
+  },
+  {
+    "filename": "eval_empty_black.png",
+    "split": "eval",
+    "category": "empty",
+    "format": "PNG",
+    "width": 600,
+    "height": 800,
+    "reading_order": "ltr",
+    "language": "en",
+    "expect_corrupt": false,
+    "expect_ambiguous": false,
+    "is_tall_strip": false,
+    "panels": [],
+    "dialogues": [],
+    "texts": []
+  },
+  {
+    "filename": "dev_ambiguous_divider.png",
+    "split": "dev",
+    "category": "ambiguous",
+    "format": "PNG",
+    "width": 800,
+    "height": 1200,
+    "reading_order": "ltr",
+    "language": "en",
+    "expect_corrupt": false,
+    "expect_ambiguous": true,
+    "is_tall_strip": false,
+    "panels": [
+      {
+        "bbox": [
+          40,
+          40,
+          760,
+          1160
+        ],
+        "reading_order": 1,
+        "has_clear_border": false,
+        "category": "ambiguous"
+      }
+    ],
+    "dialogues": [],
+    "texts": []
+  },
+  {
+    "filename": "eval_ambiguous_divider.png",
+    "split": "eval",
+    "category": "ambiguous",
+    "format": "PNG",
+    "width": 800,
+    "height": 1200,
+    "reading_order": "ltr",
+    "language": "en",
+    "expect_corrupt": false,
+    "expect_ambiguous": true,
+    "is_tall_strip": false,
+    "panels": [
+      {
+        "bbox": [
+          40,
+          40,
+          760,
+          1160
+        ],
+        "reading_order": 1,
+        "has_clear_border": false,
+        "category": "ambiguous"
+      }
+    ],
+    "dialogues": [],
+    "texts": []
+  },
+  {
+    "filename": "dev_tall_strip_10400.webp",
+    "split": "dev",
+    "category": "tall_strip",
+    "format": "WEBP",
+    "width": 690,
+    "height": 10400,
+    "reading_order": "ltr",
+    "language": "korean",
+    "expect_corrupt": false,
+    "expect_ambiguous": false,
+    "is_tall_strip": true,
+    "panels": [
+      {
+        "bbox": [
+          45,
+          80,
+          645,
+          800
+        ],
+        "reading_order": 1,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          45,
+          920,
+          645,
+          1640
+        ],
+        "reading_order": 2,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          45,
+          1760,
+          645,
+          2480
+        ],
+        "reading_order": 3,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          45,
+          2600,
+          645,
+          3320
+        ],
+        "reading_order": 4,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          45,
+          3440,
+          645,
+          4160
+        ],
+        "reading_order": 5,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          45,
+          4280,
+          645,
+          5000
+        ],
+        "reading_order": 6,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          45,
+          5120,
+          645,
+          5840
+        ],
+        "reading_order": 7,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          45,
+          5960,
+          645,
+          6680
+        ],
+        "reading_order": 8,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          45,
+          6800,
+          645,
+          7520
+        ],
+        "reading_order": 9,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          45,
+          7640,
+          645,
+          8360
+        ],
+        "reading_order": 10,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          45,
+          8480,
+          645,
+          9200
+        ],
+        "reading_order": 11,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          45,
+          9320,
+          645,
+          10040
+        ],
+        "reading_order": 12,
+        "has_clear_border": true,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [
+      {
+        "bbox": [
+          105,
+          135,
+          475,
+          235
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          105,
+          975,
+          475,
+          1075
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          105,
+          1815,
+          475,
+          1915
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          105,
+          2655,
+          475,
+          2755
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          105,
+          3495,
+          475,
+          3595
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          105,
+          4335,
+          475,
+          4435
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          105,
+          5175,
+          475,
+          5275
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          105,
+          6015,
+          475,
+          6115
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          105,
+          6855,
+          475,
+          6955
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          105,
+          7695,
+          475,
+          7795
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          105,
+          8535,
+          475,
+          8635
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          105,
+          9375,
+          475,
+          9475
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      }
+    ],
+    "texts": [
+      {
+        "bbox": [
+          255,
+          180,
+          324,
+          202
+        ],
+        "text": "장면 1",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          255,
+          1020,
+          324,
+          1042
+        ],
+        "text": "장면 2",
+        "expected_panel_order": 2,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          255,
+          1860,
+          324,
+          1882
+        ],
+        "text": "장면 3",
+        "expected_panel_order": 3,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          255,
+          2700,
+          324,
+          2722
+        ],
+        "text": "장면 4",
+        "expected_panel_order": 4,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          255,
+          3540,
+          324,
+          3562
+        ],
+        "text": "장면 5",
+        "expected_panel_order": 5,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          255,
+          4380,
+          324,
+          4402
+        ],
+        "text": "장면 6",
+        "expected_panel_order": 6,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          255,
+          5220,
+          324,
+          5242
+        ],
+        "text": "장면 7",
+        "expected_panel_order": 7,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          255,
+          6060,
+          324,
+          6082
+        ],
+        "text": "장면 8",
+        "expected_panel_order": 8,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          255,
+          6900,
+          324,
+          6922
+        ],
+        "text": "장면 9",
+        "expected_panel_order": 9,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          249,
+          7740,
+          331,
+          7762
+        ],
+        "text": "장면 10",
+        "expected_panel_order": 10,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          249,
+          8580,
+          331,
+          8602
+        ],
+        "text": "장면 11",
+        "expected_panel_order": 11,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          249,
+          9420,
+          331,
+          9442
+        ],
+        "text": "장면 12",
+        "expected_panel_order": 12,
+        "status": "assigned"
+      }
+    ]
+  },
+  {
+    "filename": "eval_tall_strip_11200.webp",
+    "split": "eval",
+    "category": "tall_strip",
+    "format": "WEBP",
+    "width": 690,
+    "height": 11200,
+    "reading_order": "ltr",
+    "language": "korean",
+    "expect_corrupt": false,
+    "expect_ambiguous": false,
+    "is_tall_strip": true,
+    "panels": [
+      {
+        "bbox": [
+          45,
+          80,
+          645,
+          800
+        ],
+        "reading_order": 1,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          45,
+          920,
+          645,
+          1640
+        ],
+        "reading_order": 2,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          45,
+          1760,
+          645,
+          2480
+        ],
+        "reading_order": 3,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          45,
+          2600,
+          645,
+          3320
+        ],
+        "reading_order": 4,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          45,
+          3440,
+          645,
+          4160
+        ],
+        "reading_order": 5,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          45,
+          4280,
+          645,
+          5000
+        ],
+        "reading_order": 6,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          45,
+          5120,
+          645,
+          5840
+        ],
+        "reading_order": 7,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          45,
+          5960,
+          645,
+          6680
+        ],
+        "reading_order": 8,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          45,
+          6800,
+          645,
+          7520
+        ],
+        "reading_order": 9,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          45,
+          7640,
+          645,
+          8360
+        ],
+        "reading_order": 10,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          45,
+          8480,
+          645,
+          9200
+        ],
+        "reading_order": 11,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          45,
+          9320,
+          645,
+          10040
+        ],
+        "reading_order": 12,
+        "has_clear_border": true,
+        "category": "bordered"
+      },
+      {
+        "bbox": [
+          45,
+          10160,
+          645,
+          10880
+        ],
+        "reading_order": 13,
+        "has_clear_border": true,
+        "category": "bordered"
+      }
+    ],
+    "dialogues": [
+      {
+        "bbox": [
+          105,
+          135,
+          475,
+          235
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          105,
+          975,
+          475,
+          1075
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          105,
+          1815,
+          475,
+          1915
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          105,
+          2655,
+          475,
+          2755
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          105,
+          3495,
+          475,
+          3595
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          105,
+          4335,
+          475,
+          4435
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          105,
+          5175,
+          475,
+          5275
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          105,
+          6015,
+          475,
+          6115
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          105,
+          6855,
+          475,
+          6955
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          105,
+          7695,
+          475,
+          7795
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          105,
+          8535,
+          475,
+          8635
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          105,
+          9375,
+          475,
+          9475
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      },
+      {
+        "bbox": [
+          105,
+          10215,
+          475,
+          10315
+        ],
+        "kind": "oval_balloon",
+        "closed": true
+      }
+    ],
+    "texts": [
+      {
+        "bbox": [
+          255,
+          180,
+          324,
+          202
+        ],
+        "text": "장면 1",
+        "expected_panel_order": 1,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          255,
+          1020,
+          324,
+          1042
+        ],
+        "text": "장면 2",
+        "expected_panel_order": 2,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          255,
+          1860,
+          324,
+          1882
+        ],
+        "text": "장면 3",
+        "expected_panel_order": 3,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          255,
+          2700,
+          324,
+          2722
+        ],
+        "text": "장면 4",
+        "expected_panel_order": 4,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          255,
+          3540,
+          324,
+          3562
+        ],
+        "text": "장면 5",
+        "expected_panel_order": 5,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          255,
+          4380,
+          324,
+          4402
+        ],
+        "text": "장면 6",
+        "expected_panel_order": 6,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          255,
+          5220,
+          324,
+          5242
+        ],
+        "text": "장면 7",
+        "expected_panel_order": 7,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          255,
+          6060,
+          324,
+          6082
+        ],
+        "text": "장면 8",
+        "expected_panel_order": 8,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          255,
+          6900,
+          324,
+          6922
+        ],
+        "text": "장면 9",
+        "expected_panel_order": 9,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          249,
+          7740,
+          331,
+          7762
+        ],
+        "text": "장면 10",
+        "expected_panel_order": 10,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          249,
+          8580,
+          331,
+          8602
+        ],
+        "text": "장면 11",
+        "expected_panel_order": 11,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          249,
+          9420,
+          331,
+          9442
+        ],
+        "text": "장면 12",
+        "expected_panel_order": 12,
+        "status": "assigned"
+      },
+      {
+        "bbox": [
+          249,
+          10260,
+          331,
+          10282
+        ],
+        "text": "장면 13",
+        "expected_panel_order": 13,
+        "status": "assigned"
+      }
+    ]
+  },
+  {
+    "filename": "dev_corrupt.webp",
+    "split": "dev",
+    "category": "corrupt",
+    "format": "WEBP",
+    "width": 0,
+    "height": 0,
+    "reading_order": "ltr",
+    "language": "en",
+    "expect_corrupt": true,
+    "expect_ambiguous": false,
+    "is_tall_strip": false,
+    "panels": [],
+    "dialogues": [],
+    "texts": []
+  },
+  {
+    "filename": "eval_corrupt.png",
+    "split": "eval",
+    "category": "corrupt",
+    "format": "PNG",
+    "width": 0,
+    "height": 0,
+    "reading_order": "ltr",
+    "language": "en",
+    "expect_corrupt": true,
+    "expect_ambiguous": false,
+    "is_tall_strip": false,
+    "panels": [],
+    "dialogues": [],
+    "texts": []
+  }
+]
