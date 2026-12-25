@@ -303,6 +303,44 @@ class SqlAlchemyBatchJobRepository:
             return False
         return self._is_actively_owned_row(row, _now_naive())
 
+    def assert_job_ownership(
+        self,
+        job_id: UUID,
+        worker_id: str,
+        owner_generation: int,
+    ) -> None:
+        job_row = self._lock_job(job_id)
+        self._assert_job_ownership(
+            job_row,
+            worker_id=worker_id,
+            owner_generation=owner_generation,
+            now=_now_naive(),
+        )
+
+    def find_next_claimable_job_id(self) -> UUID | None:
+        now = _now_naive()
+        stmt = (
+            select(BatchJobOrm.id)
+            .where(
+                (
+                    BatchJobOrm.status.in_(
+                        [BatchJobStatus.PENDING.value, BatchJobStatus.INTERRUPTED.value]
+                    )
+                )
+                | (
+                    (BatchJobOrm.status == BatchJobStatus.RUNNING.value)
+                    & (
+                        BatchJobOrm.lease_expires_at.is_(None)
+                        | (BatchJobOrm.lease_expires_at <= now)
+                    )
+                )
+            )
+            .order_by(BatchJobOrm.created_at.asc())
+            .limit(1)
+        )
+        raw_id = self._session.execute(stmt).scalar_one_or_none()
+        return UUID(raw_id) if raw_id is not None else None
+
     def claim_job(
         self,
         job_id: UUID,

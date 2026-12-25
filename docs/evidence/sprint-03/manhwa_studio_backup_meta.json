@@ -1,0 +1,9 @@
+﻿{
+    "sha256":  "85d2929df8c0d9c347975296a9e099f81a94c2bc7774f7db9ed871a39780d840",
+    "backup_scope":  "manhwa_studio",
+    "note":  "Stored under gitignored workspace/backups/. Awaiting explicit authorization before upgrading manhwa_studio.",
+    "size_bytes":  30820,
+    "backup_filename":  "manhwa_studio_pre_s3_20261225_151708.sql",
+    "revision_before":  "0001_initial_schema",
+    "upgrade_applied":  false
+}

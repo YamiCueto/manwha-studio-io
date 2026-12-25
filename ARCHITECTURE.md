@@ -1,4 +1,4 @@
-# ARCHITECTURE.md — Manhwa Studio IO (Sprint 02.1)
+# ARCHITECTURE.md — Manhwa Studio IO (Sprint 03)
 
 ## Visión general
 
@@ -6,11 +6,14 @@ Arquitectura hexagonal ligera que mantiene desacoplados los motores de inferenci
 
 ```mermaid
 flowchart LR
+    WEB["Angular 22 + Konva.js (127.0.0.1:4200)"] -->|REST + Polling| API["FastAPI /api/v1 (127.0.0.1:8000)"]
     CLI["CLI (extract | segment | project | chapter | job)"] --> UC["Use Cases"]
+    API --> UC
+    WORKER["Independent Local Worker"] --> BAT_UC["BatchProcessingUseCase"]
     UC --> OCR_UC["ExtractTextUseCase"]
     UC --> SEG_UC["SegmentPanelsUseCase"]
     UC --> IMP_UC["ImportChapterUseCase"]
-    UC --> BAT_UC["BatchProcessingUseCase"]
+    UC --> BAT_UC
     UC --> EXP_UC["ExportChapterUseCase"]
     BAT_UC --> OCR_UC
     BAT_UC --> SEG_UC
@@ -20,7 +23,7 @@ flowchart LR
     UC --> FS["STORAGE_ROOT/projects/.../runs/<uuid>/"]
 ```
 
-## Modelo relacional completo (migración `0002`)
+## Modelo relacional completo (migraciones `0001`–`0004`)
 
 ```mermaid
 erDiagram
@@ -38,11 +41,14 @@ erDiagram
     PROCESSING_RUNS ||--o{ DIALOGUE_CANDIDATES : produces
     PROCESSING_RUNS ||--o{ ARTIFACTS : metadata_for
     TEXT_REGIONS ||--o| TEXT_ASSOCIATIONS : maps_to
+    CHAPTER_PAGES ||--o| PAGE_REVIEWS : reviewed_by
+    PAGE_REVIEWS ||--o{ PAGE_REVIEW_REVISIONS : versioned_in
 ```
 
 ## Concurrencia, resiliencia y seguridad
 
-- **Control de propiedad y fencing (`0003`)**: `claim_job` bloquea `batch_jobs` con `SELECT ... FOR UPDATE`, asigna `lease_owner`, `lease_expires_at`, `heartbeat_at` e incrementa `owner_generation`; un heartbeat en segundo plano renueva el lease mientras el trabajador siga activo. Toda mutación (`claim_next_item`, `attach_item_run`, `mark_item_completed`, `mark_item_failed`, `mark_remaining_cancelled`, `refresh_job_progress`) valida `worker_id`, `owner_generation` y vigencia del lease.
+- **Control de propiedad y fencing atómico (`0003` + Sprint 03)**: `claim_job` bloquea `batch_jobs` con `SELECT ... FOR UPDATE`, asigna `lease_owner`, `lease_expires_at`, `heartbeat_at` e incrementa `owner_generation`; `HybridRunPersister` valida `assert_job_ownership` y `assert_run_active` dentro de la misma transacción que guarda los detalles, marca la ejecución `completed` y actualiza `batch_job_items`.
+- **Revisiones humanas (`0004`)**: `page_reviews` y `page_review_revisions` preservan resultados OCR originales con bloqueo optimista (`expected_version`, HTTP `409`).
 - **Vinculación anticipada y reconciliación**: `processing_run_id` se enlaza en `batch_job_items` antes de iniciar OCR/segmentación. `job reconcile`, `job resume` y `job retry` rechazan operar si el lease sigue vigente y reconcilian ejecuciones huérfanas tras expiración.
 - **Reutilización OCR**: una única instancia de `PaddleOcrEngine` por trabajo batch en CPU (no toca GPU de ComfyUI).
 - **Cancelación cooperativa**: `job cancel` activa `cancel_requested=true`; `claim_job` nunca borra una cancelación pendiente previa al reclamo, y el worker cancela antes de procesar la primera página.

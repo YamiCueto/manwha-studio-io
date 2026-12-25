@@ -10,7 +10,7 @@ Guía operativa para agentes y colaboradores que trabajen en este repositorio.
 4. **Propiedad intelectual**: No descargar capítulos ni material protegido. Usar únicamente material propio, autorizado, sintético o de dominio público.
 5. **Control de versiones**: No realizar `git commit`, tags ni `git push` sin autorización explícita.
 6. **Base de datos segura**: No usar `root` desde casos de uso ni pruebas, no commitear credenciales reales (`.env`, `.env.test`), no modificar configuraciones globales de MariaDB ni bases de datos ajenas, y nunca ejecutar pruebas destructivas o `downgrade` fuera de `manhwa_studio_test`.
-7. **Migraciones**: Nunca editar una migración ya aplicada (`0001_initial_schema.py`, `0002_chapter_batch_processing.py`); añadir una nueva revisión con guarda pre-DDL en `downgrade()`.
+7. **Migraciones**: Nunca editar una migración ya aplicada (`0001_initial_schema.py`, `0002_chapter_batch_processing.py`, `0003_worker_ownership_leases.py`); añadir una nueva revisión con guarda pre-DDL en `downgrade()`.
 8. **Código limpio**: Sin comentarios redundantes; contratos explícitos con Pydantic y `Protocol`.
 9. **Evidencia verificable**: No declarar pruebas exitosas ni métricas sin ejecución real y salida verificada. Si un gate depende de autorización pendiente, declararlo `BLOCKED`.
 
@@ -21,7 +21,8 @@ Arquitectura hexagonal bajo `src/manhwa_ocr/`:
 - `domain/`: `ocr.py`, `segmentation.py`, `persistence.py`, `batch.py` y puertos `Protocol`. Sin dependencias de PaddleOCR, OpenCV, Pillow, SQLAlchemy ni filesystem.
 - `application/`: `ExtractTextUseCase`, `SegmentPanelsUseCase`, `CatalogService`, `HybridRunPersister`, `ImportChapterUseCase`, `BatchProcessingUseCase`, `ExportChapterUseCase`.
 - `infrastructure/`: `ocr/`, `imaging/` (incl. `SafeZipArchiveExtractor`), `segmentation/`, `persistence/` (incl. `STORAGE_ROOT`), `database/` (SQLAlchemy 2.x + PyMySQL + Alembic).
-- `interfaces/`: CLI (`extract`, `segment`, `project`, `chapter`, `image`, `runs`, `job`).
+- `interfaces/`: CLI (`extract`, `segment`, `project`, `chapter`, `image`, `runs`, `job`), API REST local (`api/`, FastAPI + Uvicorn en `127.0.0.1:8000`) y trabajador independiente (`worker/`).
+- `apps/studio-web/`: Frontend Angular 22 + TypeScript + Konva.js (editor visual oscuro en `127.0.0.1:4200`).
 
 ## Comandos habituales (PowerShell)
 

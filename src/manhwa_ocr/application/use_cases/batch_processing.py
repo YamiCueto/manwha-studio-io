@@ -301,8 +301,12 @@ class BatchProcessingUseCase:
                                 run_id=str(run_id),
                             )
                         )
+                        elapsed_ms = max(round((time.perf_counter() - item_started) * 1000), 0)
                         persister.complete_ocr_run(
-                            artifacts=ocr_artifacts, storage_root=self._storage_root
+                            artifacts=ocr_artifacts,
+                            storage_root=self._storage_root,
+                            owner_guard=(job_id, active_worker, owner_gen),
+                            batch_item_completion=(item.id, elapsed_ms),
                         )
                     else:
                         run_ocr = options.mode in {
@@ -339,29 +343,13 @@ class BatchProcessingUseCase:
                                 run_id=str(run_id),
                             )
                         )
+                        elapsed_ms = max(round((time.perf_counter() - item_started) * 1000), 0)
                         persister.complete_segmentation_run(
-                            artifacts=seg_artifacts, storage_root=self._storage_root
+                            artifacts=seg_artifacts,
+                            storage_root=self._storage_root,
+                            owner_guard=(job_id, active_worker, owner_gen),
+                            batch_item_completion=(item.id, elapsed_ms),
                         )
-
-                    if heartbeat.lost_ownership.is_set():
-                        raise WorkerOwnershipLostError(
-                            f"Worker '{active_worker}' lost lease ownership for job '{job_id}'."
-                        )
-                    elapsed_ms = max(round((time.perf_counter() - item_started) * 1000), 0)
-                    with self._uow_factory() as uow:
-                        uow.batch_jobs.mark_item_completed(
-                            item.id,
-                            processing_run_id=run_id,
-                            duration_ms=elapsed_ms,
-                            worker_id=active_worker,
-                            owner_generation=owner_gen,
-                        )
-                        uow.batch_jobs.refresh_job_progress(
-                            job_id,
-                            worker_id=active_worker,
-                            owner_generation=owner_gen,
-                        )
-                        uow.commit()
                 except WorkerOwnershipLostError:
                     raise
                 except Exception as exc:
@@ -369,6 +357,13 @@ class BatchProcessingUseCase:
                         raise WorkerOwnershipLostError(
                             f"Worker '{active_worker}' lost lease ownership for job '{job_id}'."
                         ) from exc
+                    if isinstance(exc, PersistenceError) and (
+                        "does not own" in str(exc)
+                        or "Stale owner" in str(exc)
+                        or "Lease expired" in str(exc)
+                        or "finalized" in str(exc)
+                    ):
+                        raise WorkerOwnershipLostError(str(exc)) from exc
                     elapsed_ms = max(round((time.perf_counter() - item_started) * 1000), 0)
                     if run_created:
                         with self._uow_factory() as uow:
@@ -377,7 +372,11 @@ class BatchProcessingUseCase:
                             RunStatus.PENDING,
                             RunStatus.RUNNING,
                         }:
-                            persister.mark_failed(run_id, str(exc))
+                            persister.mark_failed(
+                                run_id,
+                                str(exc),
+                                owner_guard=(job_id, active_worker, owner_gen),
+                            )
                     with self._uow_factory() as uow:
                         uow.batch_jobs.mark_item_failed(
                             item.id,
@@ -482,12 +481,11 @@ class BatchProcessingUseCase:
     def recover_interrupted(self, job_id: UUID) -> int:
         return self.reconcile_orphaned_runs(job_id)
 
-    def resume_job(
+    def enqueue_resume(
         self,
         job_id: UUID,
         *,
         include_cancelled: bool = True,
-        worker_id: str | None = None,
     ) -> BatchJob:
         statuses = [BatchItemStatus.INTERRUPTED, BatchItemStatus.PENDING]
         if include_cancelled:
@@ -502,16 +500,32 @@ class BatchProcessingUseCase:
                 finished = uow.batch_jobs.refresh_job_progress(job_id, final_status=final_status)
                 uow.commit()
                 return finished
-            uow.batch_jobs.refresh_job_progress(job_id)
+            updated = uow.batch_jobs.refresh_job_progress(job_id)
             uow.commit()
+            return updated
+
+    def resume_job(
+        self,
+        job_id: UUID,
+        *,
+        include_cancelled: bool = True,
+        worker_id: str | None = None,
+    ) -> BatchJob:
+        queued = self.enqueue_resume(job_id, include_cancelled=include_cancelled)
+        if queued.status in {
+            BatchJobStatus.COMPLETED,
+            BatchJobStatus.PARTIAL,
+            BatchJobStatus.FAILED,
+            BatchJobStatus.CANCELLED,
+        }:
+            return queued
         return self.run_job(job_id, worker_id=worker_id)
 
-    def retry_failed(
+    def enqueue_retry(
         self,
         job_id: UUID,
         *,
         include_completed: bool = False,
-        worker_id: str | None = None,
     ) -> BatchJob:
         self.reconcile_orphaned_runs(job_id)
         with self._uow_factory() as uow:
@@ -534,8 +548,25 @@ class BatchProcessingUseCase:
                 finished = uow.batch_jobs.refresh_job_progress(job_id, final_status=final_status)
                 uow.commit()
                 return finished
-            uow.batch_jobs.refresh_job_progress(job_id)
+            updated = uow.batch_jobs.refresh_job_progress(job_id)
             uow.commit()
+            return updated
+
+    def retry_failed(
+        self,
+        job_id: UUID,
+        *,
+        include_completed: bool = False,
+        worker_id: str | None = None,
+    ) -> BatchJob:
+        queued = self.enqueue_retry(job_id, include_completed=include_completed)
+        if queued.status in {
+            BatchJobStatus.COMPLETED,
+            BatchJobStatus.PARTIAL,
+            BatchJobStatus.FAILED,
+            BatchJobStatus.CANCELLED,
+        }:
+            return queued
         return self.run_job(job_id, worker_id=worker_id)
 
     @staticmethod

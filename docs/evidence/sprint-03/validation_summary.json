@@ -1,0 +1,68 @@
+{
+  "sprint": "03",
+  "title": "Local API & Visual Editor",
+  "date": "2026-12-25",
+  "baseline_commit": "5150806",
+  "status": "PARTIAL",
+  "blocked_or_pending": [
+    "Aplicacion de migraciones 0002, 0003 y 0004 en manhwa_studio pendiente de autorizacion explicita (respaldo ya creado en workspace/backups/).",
+    "Verificacion visual interactiva y capturas en Chrome bloqueadas porque Chrome DevTools MCP no encontro DevToolsActivePort (remote debugging no habilitado)."
+  ],
+  "python_tests": {
+    "unit_collected": 75,
+    "integration_collected": 28,
+    "total_collected": 103,
+    "initial_full_run": "102 passed, 1 failed (fake _InMemoryRepo missing assert_run_active)",
+    "followup_fixed_file_run": "test_sprint1_1_stabilization.py: 8 passed in 1.91s",
+    "ruff_check_exit": 0,
+    "pip_check_exit": 0
+  },
+  "frontend": {
+    "node_version": "v24.19.0",
+    "npm_version": "11.17.0",
+    "angular_cli": "22.3.2",
+    "konva": "10.14.0",
+    "production_build": "PASS (260.71 kB initial + 284.82 kB lazy editor-shell-component)",
+    "vitest": "5 passed (5) in 901ms"
+  },
+  "migrations": {
+    "frozen_files_modified": false,
+    "roundtrip_0004_target": "manhwa_studio_test",
+    "manhwa_studio": {
+      "revision": "0001_initial_schema",
+      "tables": 10
+    },
+    "manhwa_studio_test": {
+      "revision": "0004_human_reviews",
+      "tables": 15
+    }
+  },
+  "live_http_e2e": {
+    "status": "PASS",
+    "web_http": 200,
+    "api_health": 200,
+    "demo_detected_texts": [
+      "No podemos esperar.",
+      "Sigue el camino."
+    ],
+    "save_review_version": 1,
+    "export_reviewed_pages": 1
+  },
+  "browser_e2e": {
+    "status": "BLOCKED",
+    "reason": "Chrome DevToolsActivePort ENOENT (remote debugging not enabled)"
+  },
+  "services": {
+    "comfyui": {
+      "address": "127.0.0.1:8188",
+      "pid": 39832,
+      "intact": true
+    },
+    "mariadb": {
+      "address": "127.0.0.1:3306",
+      "pid": 36496,
+      "isolated_localhost": true
+    }
+  },
+  "comment_hits": 0
+}

@@ -17,6 +17,7 @@ from manhwa_ocr.domain.ports.persistence import (
 )
 from manhwa_ocr.domain.ports.reading_order import ReadingOrderResolver
 from manhwa_ocr.domain.ports.repository import OcrResultRepository
+from manhwa_ocr.domain.ports.review import PageReviewRepository
 from manhwa_ocr.domain.ports.segmentation import (
     DialogueCandidateDetector,
     PanelDetector,
@@ -38,6 +39,7 @@ __all__ = [
     "ImageReader",
     "OcrEngine",
     "OcrResultRepository",
+    "PageReviewRepository",
     "PanelDetector",
     "PanelImageExporter",
     "PanelReadingOrderResolver",

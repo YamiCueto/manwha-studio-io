@@ -57,6 +57,8 @@ class ProcessingRunRepository(Protocol):
 
     def get_by_id(self, run_id: UUID) -> ProcessingRun | None: ...
 
+    def assert_run_active(self, run_id: UUID) -> ProcessingRun: ...
+
     def update_status(
         self,
         run_id: UUID,
@@ -69,6 +71,7 @@ class ProcessingRunRepository(Protocol):
         engine_model: str | None = None,
         engine_device: str | None = None,
         engine_language: str | None = None,
+        require_active: bool = False,
     ) -> None: ...
 
     def save_run_details(
@@ -88,6 +91,8 @@ class ArtifactRepository(Protocol):
 
     def add_many(self, artifacts: list[Artifact]) -> None: ...
 
+    def get_by_id(self, artifact_id: UUID) -> Artifact | None: ...
+
     def list_by_run(self, run_id: UUID) -> list[Artifact]: ...
 
 
@@ -99,6 +104,7 @@ class UnitOfWork(Protocol):
     artifacts: ArtifactRepository
     chapter_pages: object
     batch_jobs: object
+    reviews: object
 
     def __enter__(self) -> UnitOfWork: ...
 

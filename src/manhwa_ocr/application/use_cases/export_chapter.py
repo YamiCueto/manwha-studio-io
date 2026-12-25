@@ -47,6 +47,9 @@ class ExportChapterUseCase:
                 if job is not None
                 else {}
             )
+            reviews_by_page = {
+                review.chapter_page_id: review for review in uow.reviews.list_by_chapter(chapter_id)
+            }
 
             exported_pages: list[dict[str, object]] = []
             total_panels = 0
@@ -55,6 +58,7 @@ class ExportChapterUseCase:
             total_pending_review = 0
             completed_pages = 0
             failed_pages = 0
+            reviewed_pages = 0
 
             for page in pages:
                 item = items_by_page.get(page.id)
@@ -100,6 +104,10 @@ class ExportChapterUseCase:
                     total_dialogues += len(dialogues_data)
                     total_pending_review += pending_review
 
+                review = reviews_by_page.get(page.id)
+                if review is not None:
+                    reviewed_pages += 1
+
                 exported_pages.append(
                     {
                         "page_number": page.page_number,
@@ -113,11 +121,31 @@ class ExportChapterUseCase:
                         "processing_run_id": str(run_id) if run_id else None,
                         "error_message": item.error_message if item else None,
                         "pending_review_count": pending_review,
+                        "has_review": review is not None,
+                        "review_version": review.version if review is not None else 0,
                         "panels": panels_data,
                         "text_regions": regions_data,
                         "dialogue_candidates": dialogues_data,
                         "text_associations": assocs_data,
                         "artifacts": artifacts_data,
+                        "review": (
+                            {
+                                "id": str(review.id),
+                                "version": review.version,
+                                "processing_run_id": (
+                                    str(review.processing_run_id)
+                                    if review.processing_run_id
+                                    else None
+                                ),
+                                "panels": [p.model_dump(mode="json") for p in review.panels],
+                                "regions": [r.model_dump(mode="json") for r in review.regions],
+                                "notes": review.notes,
+                                "updated_by": review.updated_by,
+                                "updated_at": review.updated_at.isoformat(),
+                            }
+                            if review is not None
+                            else None
+                        ),
                     }
                 )
 
@@ -161,6 +189,7 @@ class ExportChapterUseCase:
                 "text_regions_detected": total_regions,
                 "dialogue_candidates_detected": total_dialogues,
                 "pending_review_items": total_pending_review,
+                "reviewed_pages": reviewed_pages,
             },
             "pages": exported_pages,
         }

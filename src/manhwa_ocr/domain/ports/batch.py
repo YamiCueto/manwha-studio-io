@@ -66,6 +66,15 @@ class BatchJobRepository(Protocol):
 
     def is_job_actively_owned(self, job_id: UUID) -> bool: ...
 
+    def assert_job_ownership(
+        self,
+        job_id: UUID,
+        worker_id: str,
+        owner_generation: int,
+    ) -> None: ...
+
+    def find_next_claimable_job_id(self) -> UUID | None: ...
+
     def claim_next_item(
         self,
         job_id: UUID,

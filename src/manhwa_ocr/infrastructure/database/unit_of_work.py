@@ -15,6 +15,9 @@ from manhwa_ocr.infrastructure.database.repositories import (
     SqlAlchemyProjectRepository,
     SqlAlchemySourceImageRepository,
 )
+from manhwa_ocr.infrastructure.database.review_repositories import (
+    SqlAlchemyPageReviewRepository,
+)
 
 
 class SqlAlchemyUnitOfWork:
@@ -31,6 +34,7 @@ class SqlAlchemyUnitOfWork:
         self.artifacts = SqlAlchemyArtifactRepository(self._session)
         self.chapter_pages = SqlAlchemyChapterPageRepository(self._session)
         self.batch_jobs = SqlAlchemyBatchJobRepository(self._session)
+        self.reviews = SqlAlchemyPageReviewRepository(self._session)
         return self
 
     def __exit__(

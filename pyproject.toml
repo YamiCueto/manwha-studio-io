@@ -10,6 +10,7 @@ readme = "README.md"
 requires-python = ">=3.11,<3.13"
 dependencies = [
     "alembic>=1.13.0,<2.0.0",
+    "fastapi>=0.115.0,<1.0.0",
     "numpy==2.3.5",
     "opencv-contrib-python==4.10.0.84",
     "paddleocr>=3.0.0,<4.0.0",
@@ -19,17 +20,22 @@ dependencies = [
     "pydantic>=2.0.0,<3.0.0",
     "pydantic-settings>=2.0.0,<3.0.0",
     "pymysql>=1.1.0,<2.0.0",
+    "python-multipart>=0.0.12,<1.0.0",
     "sqlalchemy>=2.0.0,<3.0.0",
+    "uvicorn>=0.30.0,<1.0.0",
 ]
 
 [project.optional-dependencies]
 dev = [
+    "httpx>=0.27.0,<1.0.0",
     "pytest>=8.0.0",
     "ruff>=0.8.0",
 ]
 
 [project.scripts]
 manhwa-ocr = "manhwa_ocr.interfaces.cli.main:main"
+manhwa-api = "manhwa_ocr.interfaces.api.__main__:main"
+manhwa-worker = "manhwa_ocr.interfaces.worker.main:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -49,3 +55,6 @@ src = ["src", "tests", "scripts"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.File"]

@@ -410,3 +410,59 @@ class BatchJobItemOrm(Base):
     duration_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
     error_message: Mapped[str | None] = mapped_column(Text(), nullable=True)
     updated_at: Mapped[datetime] = mapped_column(UtcDateTime, nullable=False)
+
+
+class PageReviewOrm(Base):
+    __tablename__ = "page_reviews"
+    __table_args__ = (
+        UniqueConstraint("chapter_page_id", name="uq_page_reviews_chapter_page"),
+        CheckConstraint("version >= 1", name="ck_page_reviews_version_pos"),
+        Index("ix_page_reviews_chapter_id", "chapter_id"),
+        Index("ix_page_reviews_run_id", "processing_run_id"),
+        _TABLE_ARGS_BASE,
+    )
+
+    id: Mapped[str] = mapped_column(UuidColumn, primary_key=True)
+    project_id: Mapped[str] = mapped_column(
+        UuidColumn, ForeignKey("projects.id", ondelete="RESTRICT"), nullable=False
+    )
+    chapter_id: Mapped[str] = mapped_column(
+        UuidColumn, ForeignKey("chapters.id", ondelete="RESTRICT"), nullable=False
+    )
+    chapter_page_id: Mapped[str] = mapped_column(
+        UuidColumn, ForeignKey("chapter_pages.id", ondelete="RESTRICT"), nullable=False
+    )
+    processing_run_id: Mapped[str | None] = mapped_column(
+        UuidColumn, ForeignKey("processing_runs.id", ondelete="SET NULL"), nullable=True
+    )
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    panels_json: Mapped[str] = mapped_column(JsonTextColumn, nullable=False)
+    regions_json: Mapped[str] = mapped_column(JsonTextColumn, nullable=False)
+    notes: Mapped[str | None] = mapped_column(Text(), nullable=True)
+    updated_by: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(UtcDateTime, nullable=False)
+
+
+class PageReviewRevisionOrm(Base):
+    __tablename__ = "page_review_revisions"
+    __table_args__ = (
+        UniqueConstraint("review_id", "version", name="uq_review_revisions_review_ver"),
+        CheckConstraint("version >= 1", name="ck_review_revisions_version_pos"),
+        Index("ix_review_revisions_review_id", "review_id"),
+        _TABLE_ARGS_BASE,
+    )
+
+    id: Mapped[str] = mapped_column(UuidColumn, primary_key=True)
+    review_id: Mapped[str] = mapped_column(
+        UuidColumn, ForeignKey("page_reviews.id", ondelete="CASCADE"), nullable=False
+    )
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    processing_run_id: Mapped[str | None] = mapped_column(
+        UuidColumn, ForeignKey("processing_runs.id", ondelete="SET NULL"), nullable=True
+    )
+    panels_json: Mapped[str] = mapped_column(JsonTextColumn, nullable=False)
+    regions_json: Mapped[str] = mapped_column(JsonTextColumn, nullable=False)
+    notes: Mapped[str | None] = mapped_column(Text(), nullable=True)
+    updated_by: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, nullable=False)

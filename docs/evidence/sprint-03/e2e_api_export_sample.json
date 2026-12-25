@@ -1,0 +1,587 @@
+{
+  "schema_version": "1.0.0",
+  "exported_at": "2026-12-25T20:26:27.971634+00:00",
+  "project": {
+    "id": "c02bf65f-ea27-4dfe-ae4d-aad96e0ec9c7",
+    "name": "Proyecto Demo S3",
+    "slug": "estudio-visual-s3-509a7a"
+  },
+  "chapter": {
+    "id": "53966f40-6e2b-45d2-8c9e-b3b725065c1c",
+    "chapter_number": "01",
+    "title": "El Portal"
+  },
+  "job": {
+    "id": "b04f4c03-2a35-4817-8cff-1bdeae39a9cd",
+    "mode": "segment_dialogue_ocr",
+    "status": "completed",
+    "config": {
+      "mode": "segment_dialogue_ocr",
+      "language": "es",
+      "reading_order": "ltr",
+      "min_confidence": 0.8,
+      "offline": true
+    }
+  },
+  "is_partial": false,
+  "aggregated_metrics": {
+    "total_pages": 2,
+    "completed_pages": 2,
+    "failed_pages": 0,
+    "duplicate_pages": 0,
+    "panels_detected": 4,
+    "text_regions_detected": 4,
+    "dialogue_candidates_detected": 8,
+    "pending_review_items": 8,
+    "reviewed_pages": 1
+  },
+  "pages": [
+    {
+      "page_number": 1,
+      "chapter_page_id": "f4e9942a-4736-4d8e-a54f-39634ec36c62",
+      "original_filename": "1.png",
+      "source_image_id": "ecdf44d5-4e5b-4583-998b-26c51bdb3cf2",
+      "source_relative_path": "projects/c02bf65f-ea27-4dfe-ae4d-aad96e0ec9c7/chapters/53966f40-6e2b-45d2-8c9e-b3b725065c1c/images/ecdf44d5-4e5b-4583-998b-26c51bdb3cf2/original.png",
+      "is_duplicate": false,
+      "status": "completed",
+      "attempts": 1,
+      "processing_run_id": "738cbdea-6dd1-46b3-9a89-684c81e87c59",
+      "error_message": null,
+      "pending_review_count": 4,
+      "has_review": true,
+      "review_version": 1,
+      "panels": [
+        {
+          "id": "dc9e70b7-3592-4a8f-b0f4-8be28140c8ad",
+          "local_id": "panel_001",
+          "reading_order": 1,
+          "bbox": {
+            "x1": 30,
+            "y1": 30,
+            "x2": 650,
+            "y2": 431
+          },
+          "confidence": 0.94,
+          "detection_method": "gutter_projection+border_fit",
+          "has_clear_border": true,
+          "requires_review": false,
+          "crop_relative_path": "panels/panel_001.png"
+        },
+        {
+          "id": "db71b990-3477-4248-b89a-27a65647cb60",
+          "local_id": "panel_002",
+          "reading_order": 2,
+          "bbox": {
+            "x1": 30,
+            "y1": 470,
+            "x2": 650,
+            "y2": 890
+          },
+          "confidence": 0.94,
+          "detection_method": "gutter_projection+border_fit",
+          "has_clear_border": true,
+          "requires_review": false,
+          "crop_relative_path": "panels/panel_002.png"
+        }
+      ],
+      "text_regions": [
+        {
+          "id": "4aa63727-08bc-4855-8dcf-1e153f17d0ad",
+          "local_id": "region_001",
+          "reading_order": 1,
+          "text": "No podemos esperar.",
+          "confidence": 0.9741,
+          "polygon": [
+            [
+              289,
+              130
+            ],
+            [
+              587,
+              130
+            ],
+            [
+              587,
+              164
+            ],
+            [
+              289,
+              164
+            ]
+          ],
+          "type": "unclassified",
+          "speaker_id": null,
+          "requires_review": false
+        },
+        {
+          "id": "9174db6c-b6c9-4bef-8f45-01c124749a98",
+          "local_id": "region_002",
+          "reading_order": 2,
+          "text": "Sigue el camino.",
+          "confidence": 0.9991,
+          "polygon": [
+            [
+              95,
+              573
+            ],
+            [
+              330,
+              571
+            ],
+            [
+              330,
+              609
+            ],
+            [
+              95,
+              611
+            ]
+          ],
+          "type": "unclassified",
+          "speaker_id": null,
+          "requires_review": false
+        }
+      ],
+      "dialogue_candidates": [
+        {
+          "id": "f2f89cc5-8bc7-4144-a382-8c683c147683",
+          "local_id": "dialogue_001",
+          "panel_id": "dc9e70b7-3592-4a8f-b0f4-8be28140c8ad",
+          "kind": "oval_balloon",
+          "bbox": {
+            "x1": 264,
+            "y1": 79,
+            "x2": 612,
+            "y2": 222
+          },
+          "confidence": 0.95,
+          "detection_method": "heuristic_bright_region",
+          "requires_review": true
+        },
+        {
+          "id": "dbb568bc-34d4-4307-8003-d147b13dec29",
+          "local_id": "dialogue_002",
+          "panel_id": "dc9e70b7-3592-4a8f-b0f4-8be28140c8ad",
+          "kind": "oval_balloon",
+          "bbox": {
+            "x1": 82,
+            "y1": 157,
+            "x2": 173,
+            "y2": 248
+          },
+          "confidence": 0.95,
+          "detection_method": "heuristic_ccomp_interior",
+          "requires_review": true
+        },
+        {
+          "id": "2b249920-21dd-4219-bf98-fcaa36f9c532",
+          "local_id": "dialogue_003",
+          "panel_id": "db71b990-3477-4248-b89a-27a65647cb60",
+          "kind": "rectangular_balloon",
+          "bbox": {
+            "x1": 74,
+            "y1": 524,
+            "x2": 457,
+            "y2": 662
+          },
+          "confidence": 0.95,
+          "detection_method": "heuristic_bright_region",
+          "requires_review": true
+        },
+        {
+          "id": "d2f5bd62-1bcd-4036-bec4-9b02ba2d3686",
+          "local_id": "dialogue_004",
+          "panel_id": "db71b990-3477-4248-b89a-27a65647cb60",
+          "kind": "oval_balloon",
+          "bbox": {
+            "x1": 492,
+            "y1": 602,
+            "x2": 583,
+            "y2": 693
+          },
+          "confidence": 0.95,
+          "detection_method": "heuristic_ccomp_interior",
+          "requires_review": true
+        }
+      ],
+      "text_associations": [
+        {
+          "id": "941e9225-bf43-4be0-9f48-90b267e0d486",
+          "text_region_id": "4aa63727-08bc-4855-8dcf-1e153f17d0ad",
+          "panel_id": "dc9e70b7-3592-4a8f-b0f4-8be28140c8ad",
+          "dialogue_candidate_id": "f2f89cc5-8bc7-4144-a382-8c683c147683",
+          "status": "assigned",
+          "reading_order": 1,
+          "overlap_ratio": 1.0,
+          "global_bbox": {
+            "x1": 289,
+            "y1": 130,
+            "x2": 588,
+            "y2": 165
+          },
+          "requires_review": false
+        },
+        {
+          "id": "fad2a740-8497-43b4-a3ca-25c43f1b4fd0",
+          "text_region_id": "9174db6c-b6c9-4bef-8f45-01c124749a98",
+          "panel_id": "db71b990-3477-4248-b89a-27a65647cb60",
+          "dialogue_candidate_id": "2b249920-21dd-4219-bf98-fcaa36f9c532",
+          "status": "assigned",
+          "reading_order": 2,
+          "overlap_ratio": 1.0,
+          "global_bbox": {
+            "x1": 95,
+            "y1": 571,
+            "x2": 331,
+            "y2": 612
+          },
+          "requires_review": false
+        }
+      ],
+      "artifacts": [
+        {
+          "artifact_type": "annotated_image",
+          "relative_path": "projects/c02bf65f-ea27-4dfe-ae4d-aad96e0ec9c7/chapters/53966f40-6e2b-45d2-8c9e-b3b725065c1c/images/ecdf44d5-4e5b-4583-998b-26c51bdb3cf2/runs/738cbdea-6dd1-46b3-9a89-684c81e87c59/original.annotated.png",
+          "sha256": "ddb53452a66b47e1e20b04defeaa6b835b71e489cb877984b31338199e4bf52b",
+          "size_bytes": 25557,
+          "mime_type": "image/png"
+        },
+        {
+          "artifact_type": "segmentation_manifest",
+          "relative_path": "projects/c02bf65f-ea27-4dfe-ae4d-aad96e0ec9c7/chapters/53966f40-6e2b-45d2-8c9e-b3b725065c1c/images/ecdf44d5-4e5b-4583-998b-26c51bdb3cf2/runs/738cbdea-6dd1-46b3-9a89-684c81e87c59/original.segmentation.json",
+          "sha256": "0b60c6cd19411938369ccf86dfc7a3c5120f46c2b3e146f4ea1b0c9227b9c64d",
+          "size_bytes": 5686,
+          "mime_type": "application/json"
+        },
+        {
+          "artifact_type": "panel_crop",
+          "relative_path": "projects/c02bf65f-ea27-4dfe-ae4d-aad96e0ec9c7/chapters/53966f40-6e2b-45d2-8c9e-b3b725065c1c/images/ecdf44d5-4e5b-4583-998b-26c51bdb3cf2/runs/738cbdea-6dd1-46b3-9a89-684c81e87c59/panels/panel_001.png",
+          "sha256": "64b16ae14057abd14974806f0f7676b7331075c1d8da0ce823a282db43309fc1",
+          "size_bytes": 7714,
+          "mime_type": "image/png"
+        },
+        {
+          "artifact_type": "panel_crop",
+          "relative_path": "projects/c02bf65f-ea27-4dfe-ae4d-aad96e0ec9c7/chapters/53966f40-6e2b-45d2-8c9e-b3b725065c1c/images/ecdf44d5-4e5b-4583-998b-26c51bdb3cf2/runs/738cbdea-6dd1-46b3-9a89-684c81e87c59/panels/panel_002.png",
+          "sha256": "012d05dcd92811835d3286d1e7d527b4361f95f506966af7564d7d5991a05d7c",
+          "size_bytes": 7348,
+          "mime_type": "image/png"
+        }
+      ],
+      "review": {
+        "id": "98527a6f-776c-4da7-9502-8b344aa4d2ef",
+        "version": 1,
+        "processing_run_id": "738cbdea-6dd1-46b3-9a89-684c81e87c59",
+        "panels": [
+          {
+            "id": "panel_001",
+            "source_panel_id": "panel_001",
+            "reading_order": 1,
+            "bbox": {
+              "x1": 30,
+              "y1": 30,
+              "x2": 650,
+              "y2": 431
+            },
+            "confidence": 0.94,
+            "requires_review": false,
+            "is_manual": false,
+            "deleted": false
+          },
+          {
+            "id": "panel_002",
+            "source_panel_id": "panel_002",
+            "reading_order": 2,
+            "bbox": {
+              "x1": 30,
+              "y1": 470,
+              "x2": 650,
+              "y2": 890
+            },
+            "confidence": 0.94,
+            "requires_review": false,
+            "is_manual": false,
+            "deleted": false
+          }
+        ],
+        "regions": [
+          {
+            "id": "region_001",
+            "source_region_id": "region_001",
+            "panel_id": null,
+            "dialogue_candidate_id": null,
+            "reading_order": 1,
+            "original_text": "No podemos esperar.",
+            "corrected_text": "¡No podemos esperar más!",
+            "classification": "dialogue",
+            "bbox": {
+              "x1": 289,
+              "y1": 130,
+              "x2": 588,
+              "y2": 165
+            },
+            "polygon": [
+              [
+                289,
+                130
+              ],
+              [
+                587,
+                130
+              ],
+              [
+                587,
+                164
+              ],
+              [
+                289,
+                164
+              ]
+            ],
+            "confidence": 0.9741,
+            "requires_review": false,
+            "is_manual": false,
+            "deleted": false
+          }
+        ],
+        "notes": "E2E HTTP smoke verification",
+        "updated_by": "e2e-verifier",
+        "updated_at": "2026-12-25T20:26:27+00:00"
+      }
+    },
+    {
+      "page_number": 2,
+      "chapter_page_id": "8925c296-23d8-4c14-a53d-ea2fbdc99da2",
+      "original_filename": "2.png",
+      "source_image_id": "23369680-4bfc-4585-9da5-0170ac247589",
+      "source_relative_path": "projects/c02bf65f-ea27-4dfe-ae4d-aad96e0ec9c7/chapters/53966f40-6e2b-45d2-8c9e-b3b725065c1c/images/23369680-4bfc-4585-9da5-0170ac247589/original.png",
+      "is_duplicate": false,
+      "status": "completed",
+      "attempts": 1,
+      "processing_run_id": "45c119ad-64c7-4446-ae51-ce69a5b1936b",
+      "error_message": null,
+      "pending_review_count": 4,
+      "has_review": false,
+      "review_version": 0,
+      "panels": [
+        {
+          "id": "65d6e590-4758-4e35-9150-dc63558096dc",
+          "local_id": "panel_001",
+          "reading_order": 1,
+          "bbox": {
+            "x1": 30,
+            "y1": 30,
+            "x2": 650,
+            "y2": 431
+          },
+          "confidence": 0.94,
+          "detection_method": "gutter_projection+border_fit",
+          "has_clear_border": true,
+          "requires_review": false,
+          "crop_relative_path": "panels/panel_001.png"
+        },
+        {
+          "id": "6da0c151-b6fe-4148-a580-c03e50abc3a7",
+          "local_id": "panel_002",
+          "reading_order": 2,
+          "bbox": {
+            "x1": 30,
+            "y1": 470,
+            "x2": 650,
+            "y2": 890
+          },
+          "confidence": 0.94,
+          "detection_method": "gutter_projection+border_fit",
+          "has_clear_border": true,
+          "requires_review": false,
+          "crop_relative_path": "panels/panel_002.png"
+        }
+      ],
+      "text_regions": [
+        {
+          "id": "c1a484c2-a099-47cd-bd29-9ce6c01d7860",
+          "local_id": "region_001",
+          "reading_order": 1,
+          "text": "El portal esta abierto.",
+          "confidence": 0.9999,
+          "polygon": [
+            [
+              288,
+              128
+            ],
+            [
+              587,
+              128
+            ],
+            [
+              587,
+              165
+            ],
+            [
+              288,
+              165
+            ]
+          ],
+          "type": "unclassified",
+          "speaker_id": null,
+          "requires_review": false
+        },
+        {
+          "id": "bd8b7cc1-4500-42f1-b45b-016fe54194f2",
+          "local_id": "region_002",
+          "reading_order": 2,
+          "text": "Vamos ahora mismo.",
+          "confidence": 0.9999,
+          "polygon": [
+            [
+              97,
+              576
+            ],
+            [
+              387,
+              576
+            ],
+            [
+              387,
+              607
+            ],
+            [
+              97,
+              607
+            ]
+          ],
+          "type": "unclassified",
+          "speaker_id": null,
+          "requires_review": false
+        }
+      ],
+      "dialogue_candidates": [
+        {
+          "id": "b5bd28e4-f0b1-412d-9b5f-9c009086f227",
+          "local_id": "dialogue_001",
+          "panel_id": "65d6e590-4758-4e35-9150-dc63558096dc",
+          "kind": "oval_balloon",
+          "bbox": {
+            "x1": 264,
+            "y1": 79,
+            "x2": 612,
+            "y2": 222
+          },
+          "confidence": 0.95,
+          "detection_method": "heuristic_bright_region",
+          "requires_review": true
+        },
+        {
+          "id": "8cc861f1-b504-4de6-a341-94964f4f8129",
+          "local_id": "dialogue_002",
+          "panel_id": "65d6e590-4758-4e35-9150-dc63558096dc",
+          "kind": "oval_balloon",
+          "bbox": {
+            "x1": 82,
+            "y1": 157,
+            "x2": 173,
+            "y2": 248
+          },
+          "confidence": 0.95,
+          "detection_method": "heuristic_ccomp_interior",
+          "requires_review": true
+        },
+        {
+          "id": "81eecb07-5cd4-4360-9dbb-39936d4855a4",
+          "local_id": "dialogue_003",
+          "panel_id": "6da0c151-b6fe-4148-a580-c03e50abc3a7",
+          "kind": "rectangular_balloon",
+          "bbox": {
+            "x1": 74,
+            "y1": 524,
+            "x2": 457,
+            "y2": 662
+          },
+          "confidence": 0.95,
+          "detection_method": "heuristic_bright_region",
+          "requires_review": true
+        },
+        {
+          "id": "26868e38-5de3-46a1-bb96-1b3e9d0469f0",
+          "local_id": "dialogue_004",
+          "panel_id": "6da0c151-b6fe-4148-a580-c03e50abc3a7",
+          "kind": "oval_balloon",
+          "bbox": {
+            "x1": 492,
+            "y1": 602,
+            "x2": 583,
+            "y2": 693
+          },
+          "confidence": 0.95,
+          "detection_method": "heuristic_ccomp_interior",
+          "requires_review": true
+        }
+      ],
+      "text_associations": [
+        {
+          "id": "82daf40b-c4e7-4244-9e75-8da525af2df6",
+          "text_region_id": "c1a484c2-a099-47cd-bd29-9ce6c01d7860",
+          "panel_id": "65d6e590-4758-4e35-9150-dc63558096dc",
+          "dialogue_candidate_id": "b5bd28e4-f0b1-412d-9b5f-9c009086f227",
+          "status": "assigned",
+          "reading_order": 1,
+          "overlap_ratio": 1.0,
+          "global_bbox": {
+            "x1": 288,
+            "y1": 128,
+            "x2": 588,
+            "y2": 166
+          },
+          "requires_review": false
+        },
+        {
+          "id": "1f37e6fc-3a28-4588-8b5d-cac278adb57f",
+          "text_region_id": "bd8b7cc1-4500-42f1-b45b-016fe54194f2",
+          "panel_id": "6da0c151-b6fe-4148-a580-c03e50abc3a7",
+          "dialogue_candidate_id": "81eecb07-5cd4-4360-9dbb-39936d4855a4",
+          "status": "assigned",
+          "reading_order": 2,
+          "overlap_ratio": 1.0,
+          "global_bbox": {
+            "x1": 97,
+            "y1": 576,
+            "x2": 388,
+            "y2": 608
+          },
+          "requires_review": false
+        }
+      ],
+      "artifacts": [
+        {
+          "artifact_type": "annotated_image",
+          "relative_path": "projects/c02bf65f-ea27-4dfe-ae4d-aad96e0ec9c7/chapters/53966f40-6e2b-45d2-8c9e-b3b725065c1c/images/23369680-4bfc-4585-9da5-0170ac247589/runs/45c119ad-64c7-4446-ae51-ce69a5b1936b/original.annotated.png",
+          "sha256": "64a7bc580ca14b45de7e91981d3fd9c19902b7adb3a819c791b8266f3f2d65e7",
+          "size_bytes": 24279,
+          "mime_type": "image/png"
+        },
+        {
+          "artifact_type": "segmentation_manifest",
+          "relative_path": "projects/c02bf65f-ea27-4dfe-ae4d-aad96e0ec9c7/chapters/53966f40-6e2b-45d2-8c9e-b3b725065c1c/images/23369680-4bfc-4585-9da5-0170ac247589/runs/45c119ad-64c7-4446-ae51-ce69a5b1936b/original.segmentation.json",
+          "sha256": "b228831e222d73317c88175dc303dc77c55eb9d71840c7a7353c1f44f16cabbf",
+          "size_bytes": 5684,
+          "mime_type": "application/json"
+        },
+        {
+          "artifact_type": "panel_crop",
+          "relative_path": "projects/c02bf65f-ea27-4dfe-ae4d-aad96e0ec9c7/chapters/53966f40-6e2b-45d2-8c9e-b3b725065c1c/images/23369680-4bfc-4585-9da5-0170ac247589/runs/45c119ad-64c7-4446-ae51-ce69a5b1936b/panels/panel_001.png",
+          "sha256": "74be478003df9e1c488922064ed52aad32049f8d3db28c91f09d8c851876cb5a",
+          "size_bytes": 7352,
+          "mime_type": "image/png"
+        },
+        {
+          "artifact_type": "panel_crop",
+          "relative_path": "projects/c02bf65f-ea27-4dfe-ae4d-aad96e0ec9c7/chapters/53966f40-6e2b-45d2-8c9e-b3b725065c1c/images/23369680-4bfc-4585-9da5-0170ac247589/runs/45c119ad-64c7-4446-ae51-ce69a5b1936b/panels/panel_002.png",
+          "sha256": "43f8c74de74a7d9739d8fa0b8b2a69aacad8750372a5bcd7d5ca8431d10b588a",
+          "size_bytes": 6355,
+          "mime_type": "image/png"
+        }
+      ],
+      "review": null
+    }
+  ]
+}

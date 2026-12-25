@@ -182,12 +182,23 @@ class HybridRunPersister:
             uow.runs.update_status(run_id, RunStatus.RUNNING)
             uow.commit()
 
-    def mark_failed(self, run_id: UUID, error_message: str) -> None:
+    def mark_failed(
+        self,
+        run_id: UUID,
+        error_message: str,
+        *,
+        owner_guard: tuple[UUID, str, int] | None = None,
+    ) -> None:
         with self._uow_factory() as uow:
+            if owner_guard is not None:
+                job_id, worker_id, owner_generation = owner_guard
+                uow.batch_jobs.assert_job_ownership(job_id, worker_id, owner_generation)
+            uow.runs.assert_run_active(run_id)
             uow.runs.update_status(
                 run_id,
                 RunStatus.FAILED,
                 error_message=error_message[:2000],
+                require_active=True,
             )
             uow.commit()
 
@@ -196,6 +207,8 @@ class HybridRunPersister:
         *,
         artifacts: ExtractionArtifacts,
         storage_root: Path,
+        owner_guard: tuple[UUID, str, int] | None = None,
+        batch_item_completion: tuple[UUID, int] | None = None,
     ) -> None:
         run_uuid = UUID(artifacts.run_id)
         result = artifacts.result
@@ -235,6 +248,8 @@ class HybridRunPersister:
                 engine_model=result.engine.model,
                 engine_device=result.engine.device,
                 engine_language=result.engine.language.value,
+                owner_guard=owner_guard,
+                batch_item_completion=batch_item_completion,
             )
 
     def complete_segmentation_run(
@@ -242,6 +257,8 @@ class HybridRunPersister:
         *,
         artifacts: SegmentationArtifacts,
         storage_root: Path,
+        owner_guard: tuple[UUID, str, int] | None = None,
+        batch_item_completion: tuple[UUID, int] | None = None,
     ) -> None:
         run_uuid = UUID(artifacts.run_id)
         result = artifacts.result
@@ -370,6 +387,8 @@ class HybridRunPersister:
                 engine_model=engine.model if engine else None,
                 engine_device=engine.device if engine else None,
                 engine_language=engine.language.value if engine else None,
+                owner_guard=owner_guard,
+                batch_item_completion=batch_item_completion,
             )
 
     @staticmethod
@@ -388,7 +407,13 @@ class HybridRunPersister:
         engine_model: str | None,
         engine_device: str | None,
         engine_language: str | None,
+        owner_guard: tuple[UUID, str, int] | None = None,
+        batch_item_completion: tuple[UUID, int] | None = None,
     ) -> None:
+        if owner_guard is not None:
+            job_id, worker_id, owner_generation = owner_guard
+            uow.batch_jobs.assert_job_ownership(job_id, worker_id, owner_generation)
+        uow.runs.assert_run_active(run_uuid)
         uow.runs.save_run_details(
             panels=panels,
             text_regions=text_regions,
@@ -405,5 +430,21 @@ class HybridRunPersister:
             engine_model=engine_model,
             engine_device=engine_device,
             engine_language=engine_language,
+            require_active=True,
         )
+        if owner_guard is not None and batch_item_completion is not None:
+            job_id, worker_id, owner_generation = owner_guard
+            item_id, duration_ms = batch_item_completion
+            uow.batch_jobs.mark_item_completed(
+                item_id,
+                processing_run_id=run_uuid,
+                duration_ms=duration_ms,
+                worker_id=worker_id,
+                owner_generation=owner_generation,
+            )
+            uow.batch_jobs.refresh_job_progress(
+                job_id,
+                worker_id=worker_id,
+                owner_generation=owner_generation,
+            )
         uow.commit()

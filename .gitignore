@@ -16,6 +16,8 @@ workspace/output/*
 /workspace/projects/
 /workspace/imports/
 /workspace/private/
+/workspace/backups/
+/workspace/.studio-pids.json
 /models/
 .paddlex/
 .paddleocr/

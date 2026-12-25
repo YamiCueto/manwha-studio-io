@@ -130,7 +130,15 @@ class _InMemoryRepo:
     def list_by_chapter(self, chapter_id: UUID):
         return [i for i in self._store.values() if i.chapter_id == chapter_id]
 
+    def assert_run_active(self, run_id: UUID):
+        run = self._store[run_id]
+        if run.status not in {RunStatus.PENDING, RunStatus.RUNNING}:
+            raise PersistenceError(f"ProcessingRun '{run_id}' is finalized.")
+        return run
+
     def update_status(self, run_id: UUID, status: RunStatus, **kwargs) -> None:
+        if kwargs.get("require_active"):
+            self.assert_run_active(run_id)
         run = self._store[run_id]
         updates = {"status": status}
         for key in (

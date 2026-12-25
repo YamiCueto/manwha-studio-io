@@ -7,6 +7,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from manhwa_ocr.domain.models.errors import PersistenceError
 from manhwa_ocr.domain.models.persistence import (
     Artifact,
     Chapter,
@@ -150,6 +151,20 @@ class SqlAlchemyProcessingRunRepository:
         row = self._session.get(ProcessingRunOrm, str(run_id))
         return run_from_orm(row) if row is not None else None
 
+    def assert_run_active(self, run_id: UUID) -> ProcessingRun:
+        stmt = (
+            select(ProcessingRunOrm).where(ProcessingRunOrm.id == str(run_id)).with_for_update()
+        )
+        row = self._session.scalars(stmt).first()
+        if row is None:
+            raise LookupError(f"ProcessingRun not found: {run_id}")
+        if row.status not in {RunStatus.PENDING.value, RunStatus.RUNNING.value}:
+            raise PersistenceError(
+                f"ProcessingRun '{run_id}' is finalized (status={row.status}) "
+                f"and cannot be modified."
+            )
+        return run_from_orm(row)
+
     def update_status(
         self,
         run_id: UUID,
@@ -162,10 +177,24 @@ class SqlAlchemyProcessingRunRepository:
         engine_model: str | None = None,
         engine_device: str | None = None,
         engine_language: str | None = None,
+        require_active: bool = False,
     ) -> None:
-        row = self._session.get(ProcessingRunOrm, str(run_id))
+        if require_active:
+            stmt = (
+                select(ProcessingRunOrm)
+                .where(ProcessingRunOrm.id == str(run_id))
+                .with_for_update()
+            )
+            row = self._session.scalars(stmt).first()
+        else:
+            row = self._session.get(ProcessingRunOrm, str(run_id))
         if row is None:
             raise LookupError(f"ProcessingRun not found: {run_id}")
+        if require_active and row.status not in {RunStatus.PENDING.value, RunStatus.RUNNING.value}:
+            raise PersistenceError(
+                f"ProcessingRun '{run_id}' is finalized (status={row.status}) "
+                f"and cannot be modified."
+            )
         now = datetime.now(UTC).replace(tzinfo=None)
         row.status = status.value
         if status == RunStatus.RUNNING and row.started_at is None:
@@ -308,6 +337,10 @@ class SqlAlchemyArtifactRepository:
     def add_many(self, artifacts: list[Artifact]) -> None:
         for artifact in artifacts:
             self._session.add(artifact_to_orm(artifact))
+
+    def get_by_id(self, artifact_id: UUID) -> Artifact | None:
+        row = self._session.get(ArtifactOrm, str(artifact_id))
+        return artifact_from_orm(row) if row is not None else None
 
     def list_by_run(self, run_id: UUID) -> list[Artifact]:
         stmt = (

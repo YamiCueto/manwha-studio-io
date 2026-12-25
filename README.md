@@ -1,4 +1,4 @@
-# Manhwa Studio IO — `manhwa-ocr` (Sprint 02.1)
+# Manhwa Studio IO — `manhwa-ocr` (Sprint 03)
 
 Plataforma local para OCR (`PaddleOCR 3.x / PP-OCRv5` CPU), segmentación clásica de viñetas (`OpenCV + NumPy`), importación multipágina segura, cola persistente y procesamiento por lotes de capítulos con MariaDB `10.4` (`SQLAlchemy 2.x + Alembic`).
 
@@ -60,6 +60,20 @@ Modos válidos para `chapter process --mode`: `ocr_only`, `segment_only`, `segme
 .\.venv\Scripts\python.exe scripts/benchmark_sprint2_batch.py
 ```
 
+## API local, trabajador y editor visual (`apps/studio-web`)
+
+```powershell
+.\scripts\studio\start-api.ps1
+.\scripts\studio\start-worker.ps1
+.\scripts\studio\start-web.ps1
+
+.\scripts\studio\start-studio.ps1
+.\scripts\studio\stop-studio.ps1
+```
+
+- API FastAPI: `http://127.0.0.1:8000` (OpenAPI: `/api/docs`, `/api/v1/openapi.json`).
+- Editor Angular + Konva.js: `http://127.0.0.1:4200`.
+
 ## Documentación
 
 - [AGENTS.md](AGENTS.md)
@@ -69,9 +83,11 @@ Modos válidos para `chapter process --mode`: `ocr_only`, `segment_only`, `segme
 - [docs/ADR-003-RELATIONAL-PERSISTENCE.md](docs/ADR-003-RELATIONAL-PERSISTENCE.md)
 - [docs/ADR-004-EXECUTION-IDENTITY.md](docs/ADR-004-EXECUTION-IDENTITY.md)
 - [docs/ADR-005-BATCH-PROCESSING.md](docs/ADR-005-BATCH-PROCESSING.md)
+- [docs/ADR-006-LOCAL-API-AND-EDITOR.md](docs/ADR-006-LOCAL-API-AND-EDITOR.md)
 - [docs/SPRINT_00_REPORT.md](docs/SPRINT_00_REPORT.md)
 - [docs/SPRINT_00_1_REPORT.md](docs/SPRINT_00_1_REPORT.md)
 - [docs/SPRINT_01_REPORT.md](docs/SPRINT_01_REPORT.md)
 - [docs/SPRINT_01_1_REPORT.md](docs/SPRINT_01_1_REPORT.md)
 - [docs/SPRINT_02_REPORT.md](docs/SPRINT_02_REPORT.md)
 - [docs/SPRINT_02_1_REPORT.md](docs/SPRINT_02_1_REPORT.md)
+- [docs/SPRINT_03_REPORT.md](docs/SPRINT_03_REPORT.md)
