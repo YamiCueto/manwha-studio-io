@@ -60,6 +60,22 @@ class SqlAlchemyProjectRepository:
         row = self._session.scalars(stmt).first()
         return project_from_orm(row) if row is not None else None
 
+    def update(self, project: Project) -> None:
+        row = self._session.get(ProjectOrm, str(project.id))
+        if row is None:
+            raise LookupError(f"Project not found: {project.id}")
+        row.name = project.name
+        row.slug = project.slug
+        row.description = project.description
+        row.updated_at = datetime.now(UTC).replace(tzinfo=None)
+
+    def delete(self, project_id: UUID) -> bool:
+        row = self._session.get(ProjectOrm, str(project_id))
+        if row is None:
+            return False
+        self._session.delete(row)
+        return True
+
     def list_all(self) -> list[Project]:
         stmt = select(ProjectOrm).order_by(ProjectOrm.created_at.asc(), ProjectOrm.slug.asc())
         return [project_from_orm(row) for row in self._session.scalars(stmt).all()]

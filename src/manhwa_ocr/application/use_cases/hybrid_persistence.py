@@ -39,13 +39,21 @@ def _sha256_file(path: Path) -> tuple[str, int]:
 def _make_artifact(run_id: UUID, artifact_type: str, file_path: Path, base_dir: Path) -> Artifact:
     if not file_path.is_file():
         raise PersistenceError(f"Required artifact is missing: {file_path}")
-    sha256, size_bytes = _sha256_file(file_path)
-    mime_type, _ = mimetypes.guess_type(file_path.name)
+    root_resolved = base_dir.expanduser().resolve()
+    target_resolved = file_path.expanduser().resolve()
+    try:
+        relative_path = target_resolved.relative_to(root_resolved).as_posix()
+    except ValueError as exc:
+        raise PersistenceError(
+            f"Artifact path '{target_resolved}' escapes STORAGE_ROOT '{root_resolved}'."
+        ) from exc
+    sha256, size_bytes = _sha256_file(target_resolved)
+    mime_type, _ = mimetypes.guess_type(target_resolved.name)
     return Artifact(
         id=uuid4(),
         run_id=run_id,
         artifact_type=artifact_type,
-        relative_path=file_path.relative_to(base_dir).as_posix(),
+        relative_path=relative_path,
         sha256=sha256,
         size_bytes=size_bytes,
         mime_type=mime_type,

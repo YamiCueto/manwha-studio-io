@@ -73,14 +73,43 @@ Detector **congelado** (sin ajustes tras ver resultados):
 
 ## 4. Pruebas, migración offline y calidad
 
-- `pytest tests/unit -v`: **45 passed, 1 warning in 0.91s** (37 previas + 8 nuevas de Sprint 1.1).
-- `pytest tests/integration -m "integration and not mariadb" -v`: **13 passed, 1 deselected, 1 warning in 57.10s**.
-- `pytest tests/integration/test_mariadb_integration.py -m mariadb -v -rs`: **1 skipped** (`BLOCKED: manhwa_studio_test is not provisioned (.env.test missing).`).
+- `pytest tests/unit -v`: **48 passed in 0.86s** (cero warnings; incluye las 3 nuevas pruebas de cierre: guarda fail-closed, `STORAGE_ROOT` entre `cwd` distintos y bloqueo de path traversal).
+- `pytest tests/integration -m "integration and not mariadb" -v`: **13 passed, 4 deselected in 56.72s** (cero warnings).
+- `pytest tests/integration/test_mariadb_integration.py -m mariadb -v -rs`: **4 skipped in 0.49s** (`BLOCKED: manhwa_studio_test is not provisioned (.env.test missing).`).
 - `ruff check src tests scripts migrations`: **All checks passed!**.
 - `pip check`: **No broken requirements found.**.
-- `alembic upgrade head --sql` → `docs/evidence/sprint-01-1/migrations/upgrade_head.sql` (`211` líneas).
-- `alembic downgrade 0001_initial_schema:base --sql` → `docs/evidence/sprint-01-1/migrations/downgrade_base.sql` (`22` líneas).
+- `alembic upgrade head --sql` → `docs/evidence/sprint-01-1/migrations/upgrade_head.sql`.
+- `alembic downgrade 0001_initial_schema:base --sql` → `docs/evidence/sprint-01-1/migrations/downgrade_base.sql`.
 - Auditoría `.gitignore`: `0` archivos de código/pruebas/scripts/docs/migraciones excluidos accidentalmente.
+
+## 4.1 Correcciones de cierre de auditoría (sobre `612c532`)
+
+1. **Pruebas reales MariaDB (`tests/integration/test_mariadb_integration.py`)**:
+   - Eliminada la prueba insuficiente `add + rollback` sin `flush()`.
+   - Implementadas **4 pruebas reales**:
+     - `test_mariadb_insert_select_update_delete_and_cross_session_commit` (INSERT + SELECT + commit + UPDATE + SELECT en sesión nueva + DELETE + verificación de ausencia + Unicode `한글 日本語 Español`).
+     - `test_mariadb_rollback_after_flush_leaves_no_row` (`flush()` + verificación + `rollback()` + confirmación en sesión nueva).
+     - `test_mariadb_foreign_key_and_cross_run_association_rejected` (FK de capítulo huérfano + FK compuesta rechazando asociación `text_region` de `run_b` con `panel` de `run_a`).
+     - `test_mariadb_full_ocr_and_segmentation_persistence` (persistencia completa de `processing_runs`, `panels`, `text_regions`, `dialogue_candidates`, `text_associations`, `artifacts` y recuperación vía `resolve_artifact_path(storage_root, ...)`).
+2. **Protección fail-closed para migraciones destructivas**:
+   - Añadido `src/manhwa_ocr/infrastructure/database/migration_guard.py` (`assert_destructive_migration_allowed`), permitiendo `downgrade` exclusivamente cuando `SELECT DATABASE() == 'manhwa_studio_test'`.
+   - Doble bloqueo: integrado en `migrations/env.py` (`on_version_apply` cuando `step.is_downgrade`) y en `downgrade()` de `migrations/versions/0001_initial_schema.py` cuando `not context.is_offline_mode()`.
+3. **Raíz de almacenamiento estable (`STORAGE_ROOT`)**:
+   - Añadido `StorageSettings` (`STORAGE_ROOT`, por defecto `./workspace`) y utilidades `to_storage_relative_path` / `resolve_artifact_path` (`src/manhwa_ocr/infrastructure/persistence/storage.py`).
+   - Rechaza rutas absolutas y secuencias `..` que escapen de `STORAGE_ROOT`.
+   - `HybridRunPersister` y la CLI persisten todas las rutas relativas respecto a `STORAGE_ROOT`, permitiendo recuperar artefactos desde cualquier directorio de trabajo o futura GUI.
+4. **Auditoría de colisiones (solo lectura)**:
+   - `information_schema.SCHEMATA` para `manhwa_studio`, `manhwa_studio_test`: **0 colisiones**.
+   - `mysql.user` para `manhwa%`: **0 colisiones**.
+5. **Propuesta de aislamiento localhost para MariaDB (NO ejecutada)**:
+   - Archivo real del servicio Windows `mysql`: `c:\xampp\mysql\bin\my.ini` (`PathName: C:\xampp\mysql\bin\mysqld.exe --defaults-file=c:\xampp\mysql\bin\my.ini mysql`).
+   - Línea 46 actual: `# bind-address="127.0.0.1"` (comentada bajo `[mysqld]` línea 28).
+   - Procedimiento propuesto tras aprobación explícita del propietario:
+     1. Respaldar `C:\xampp\mysql\bin\my.ini` con copia fechada (`my.ini.bak_YYYYMMDD_HHMMSS`).
+     2. Descomentar `bind-address=127.0.0.1` bajo `[mysqld]`.
+     3. Reiniciar el servicio `mysql` (advertencia: interrumpe brevemente otros proyectos locales que usen MariaDB y bloquea conexiones TCP desde red externa).
+     4. Verificar con `Get-NetTCPConnection -LocalPort 3306` que escucha únicamente en `127.0.0.1:3306`.
+   - **Nota**: No se modificó `my.ini` ni se reinició `mysql`.
 
 ## 5. ComfyUI y MariaDB
 

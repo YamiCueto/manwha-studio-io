@@ -3,8 +3,11 @@ from __future__ import annotations
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import engine_from_config, pool
+from sqlalchemy import engine_from_config, pool, text
 
+from manhwa_ocr.infrastructure.database.migration_guard import (
+    assert_destructive_migration_allowed,
+)
 from manhwa_ocr.infrastructure.database.orm import Base
 from manhwa_ocr.infrastructure.database.settings import MigrationDatabaseSettings
 
@@ -45,7 +48,18 @@ def run_migrations_online() -> None:
         future=True,
     )
     with connectable.connect() as connection:
-        context.configure(connection=connection, target_metadata=target_metadata, compare_type=True)
+
+        def _guard_destructive(ctx, step, heads, run_args) -> None:
+            if step.is_downgrade:
+                active_db = connection.execute(text("SELECT DATABASE()")).scalar_one_or_none()
+                assert_destructive_migration_allowed(active_db)
+
+        context.configure(
+            connection=connection,
+            target_metadata=target_metadata,
+            compare_type=True,
+            on_version_apply=_guard_destructive,
+        )
         with context.begin_transaction():
             context.run_migrations()
 

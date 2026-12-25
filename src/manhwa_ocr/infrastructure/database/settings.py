@@ -1,11 +1,26 @@
 from __future__ import annotations
 
+from pathlib import Path
 from urllib.parse import quote_plus
 
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ALLOWED_TEST_DB_NAME = "manhwa_studio_test"
+
+
+class StorageSettings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        populate_by_name=True,
+    )
+
+    storage_root: Path = Field(default=Path("workspace"), alias="STORAGE_ROOT")
+
+    def resolved_root(self) -> Path:
+        return self.storage_root.expanduser().resolve()
 
 
 class DatabaseSettings(BaseSettings):
@@ -66,6 +81,8 @@ class MigrationDatabaseSettings(BaseSettings):
 
 
 class TestDatabaseSettings(BaseSettings):
+    __test__ = False
+
     model_config = SettingsConfigDict(
         env_file=".env.test",
         env_file_encoding="utf-8",

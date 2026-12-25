@@ -266,6 +266,16 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    from alembic import context
+
+    if not context.is_offline_mode():
+        from manhwa_ocr.infrastructure.database.migration_guard import (
+            assert_destructive_migration_allowed,
+        )
+
+        active_db = op.get_bind().execute(sa.text("SELECT DATABASE()")).scalar_one_or_none()
+        assert_destructive_migration_allowed(active_db)
+
     op.drop_table("artifacts")
     op.drop_table("text_associations")
     op.drop_table("dialogue_candidates")

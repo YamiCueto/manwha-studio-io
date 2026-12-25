@@ -141,6 +141,12 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _build_storage_root() -> Path:
+    from manhwa_ocr.infrastructure.database import StorageSettings
+
+    return StorageSettings().resolved_root()
+
+
 def _build_db_uow_factory():
     from manhwa_ocr.infrastructure.database import (
         DatabaseSettings,
@@ -216,15 +222,18 @@ def _handle_extract(args: argparse.Namespace) -> int:
     persister: HybridRunPersister | None = None
     source_image_id: UUID | None = None
 
+    storage_root: Path | None = None
+
     if db_ids is not None:
         project_id, chapter_id = db_ids
+        storage_root = _build_storage_root()
         uow_factory = _build_db_uow_factory()
         catalog = CatalogService(uow_factory, PillowImageReader())
         catalog.validate_project_chapter(project_id, chapter_id)
         source_image = catalog.register_image(chapter_id=chapter_id, image_path=args.input)
         source_image_id = source_image.id
         output_root = (
-            args.output
+            storage_root
             / "projects"
             / str(project_id)
             / "chapters"
@@ -258,8 +267,8 @@ def _handle_extract(args: argparse.Namespace) -> int:
         )
         use_case = _build_extract_use_case(max_side=args.max_side, offline=args.offline)
         artifacts = use_case.execute(request)
-        if persister is not None:
-            persister.complete_ocr_run(artifacts=artifacts, storage_root=output_root)
+        if persister is not None and storage_root is not None:
+            persister.complete_ocr_run(artifacts=artifacts, storage_root=storage_root)
     except Exception as exc:
         if persister is not None:
             persister.mark_failed(UUID(run_id), str(exc))
@@ -289,15 +298,17 @@ def _handle_segment(args: argparse.Namespace) -> int:
     run_id = str(uuid4())
     output_root = args.output
     persister: HybridRunPersister | None = None
+    storage_root: Path | None = None
 
     if db_ids is not None:
         project_id, chapter_id = db_ids
+        storage_root = _build_storage_root()
         uow_factory = _build_db_uow_factory()
         catalog = CatalogService(uow_factory, PillowImageReader())
         catalog.validate_project_chapter(project_id, chapter_id)
         source_image = catalog.register_image(chapter_id=chapter_id, image_path=args.input)
         output_root = (
-            args.output
+            storage_root
             / "projects"
             / str(project_id)
             / "chapters"
@@ -335,8 +346,8 @@ def _handle_segment(args: argparse.Namespace) -> int:
         )
         use_case = _build_segment_use_case(offline=request.offline)
         artifacts = use_case.execute(request)
-        if persister is not None:
-            persister.complete_segmentation_run(artifacts=artifacts, storage_root=output_root)
+        if persister is not None and storage_root is not None:
+            persister.complete_segmentation_run(artifacts=artifacts, storage_root=storage_root)
     except Exception as exc:
         if persister is not None:
             persister.mark_failed(UUID(run_id), str(exc))

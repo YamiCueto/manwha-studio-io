@@ -310,9 +310,7 @@ def generate_all(output_root: Path = INDEPENDENT_ROOT) -> Path:
 
         def draw_overlap(_i, draw, meta, seed=700 + idx, bg=p_bg, inset=p_inset):
             _complex_background(draw, tuple(bg), seed, palette_cool)
-            draw.rectangle(
-                [bg[0], bg[1], bg[2] - 1, bg[3] - 1], outline=(15, 15, 15), width=4
-            )
+            draw.rectangle([bg[0], bg[1], bg[2] - 1, bg[3] - 1], outline=(15, 15, 15), width=4)
             _complex_background(draw, tuple(inset), seed + 4, palette_warm)
             draw.rectangle(
                 [inset[0] - 6, inset[1] - 6, inset[2] + 5, inset[3] + 5],

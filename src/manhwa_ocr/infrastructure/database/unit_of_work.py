@@ -47,6 +47,11 @@ class SqlAlchemyUnitOfWork:
             raise RuntimeError("UnitOfWork session is not active.")
         self._session.commit()
 
+    def flush(self) -> None:
+        if self._session is None:
+            raise RuntimeError("UnitOfWork session is not active.")
+        self._session.flush()
+
     def rollback(self) -> None:
         if self._session is None:
             return
