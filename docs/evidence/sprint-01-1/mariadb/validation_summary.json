@@ -1,0 +1,71 @@
+{
+  "status": "PASS",
+  "date": "2026-12-25",
+  "mariadb": {
+    "version": "10.4.32-MariaDB",
+    "bind_address": "127.0.0.1",
+    "listen": "127.0.0.1:3306",
+    "service_pid": 36496,
+    "my_ini_backup": "C:\\xampp\\mysql\\bin\\my.ini.bak_20261225_144253",
+    "schemas_provisioned": [
+      {
+        "name": "manhwa_studio",
+        "charset": "utf8mb4",
+        "collation": "utf8mb4_unicode_ci",
+        "tables_after_upgrade_head": 10
+      },
+      {
+        "name": "manhwa_studio_test",
+        "charset": "utf8mb4",
+        "collation": "utf8mb4_unicode_ci",
+        "tables_after_upgrade_head": 10,
+        "tables_after_downgrade_base": 1
+      }
+    ],
+    "users_provisioned_hosts": ["127.0.0.1", "localhost"],
+    "users_provisioned": [
+      "manhwa_app",
+      "manhwa_migrator",
+      "manhwa_test_app",
+      "manhwa_test_migrator"
+    ],
+    "minimal_privilege_checks": {
+      "manhwa_test_app_create_denied": true,
+      "manhwa_test_app_cross_db_denied": true,
+      "manhwa_app_create_denied": true,
+      "manhwa_app_cross_db_denied": true
+    },
+    "live_pre_ddl_guard_blocked_downgrade_on_manhwa_studio": true,
+    "manhwa_studio_tables_unchanged_after_blocked_downgrade": true,
+    "other_databases_untouched": [
+      "cfa_migration_test",
+      "cfa_tickets",
+      "cfa_tickets_test",
+      "u687381347_juridicos"
+    ]
+  },
+  "storage_root": "C:\\LLM\\projects\\manhwa-studio-io\\workspace",
+  "schema_fix_discovered_on_mariadb_10_4": {
+    "table": "artifacts",
+    "column": "relative_path",
+    "before": "VARCHAR(1024)",
+    "after": "VARCHAR(512)",
+    "reason": "utf8mb4 UNIQUE (run_id, relative_path) exceeded InnoDB 3072-byte index key limit (errno 150)"
+  },
+  "tests": {
+    "total_passed": 65,
+    "unit_passed": 48,
+    "mariadb_integration_passed": 4,
+    "ocr_and_segmentation_integration_passed": 13,
+    "warnings": 0,
+    "duration_seconds": 59.91
+  },
+  "ruff": "All checks passed!",
+  "pip_check": "No broken requirements found.",
+  "comfyui": {
+    "version": "0.37.0",
+    "listen": "127.0.0.1:8188",
+    "pid": 39832,
+    "intact": true
+  }
+}

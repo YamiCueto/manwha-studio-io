@@ -285,7 +285,7 @@ class ArtifactOrm(Base):
         UuidColumn, ForeignKey("processing_runs.id", ondelete="CASCADE"), nullable=False
     )
     artifact_type: Mapped[str] = mapped_column(String(64), nullable=False)
-    relative_path: Mapped[str] = mapped_column(String(1024), nullable=False)
+    relative_path: Mapped[str] = mapped_column(String(512), nullable=False)
     sha256: Mapped[str] = mapped_column(String(64), nullable=False)
     size_bytes: Mapped[int] = mapped_column(BigInteger, nullable=False)
     mime_type: Mapped[str | None] = mapped_column(String(128), nullable=True)

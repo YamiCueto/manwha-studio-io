@@ -251,7 +251,7 @@ def upgrade() -> None:
         sa.Column("id", mysql.CHAR(length=36), nullable=False),
         sa.Column("run_id", mysql.CHAR(length=36), nullable=False),
         sa.Column("artifact_type", sa.String(length=64), nullable=False),
-        sa.Column("relative_path", sa.String(length=1024), nullable=False),
+        sa.Column("relative_path", sa.String(length=512), nullable=False),
         sa.Column("sha256", sa.String(length=64), nullable=False),
         sa.Column("size_bytes", sa.BigInteger(), nullable=False),
         sa.Column("mime_type", sa.String(length=128), nullable=True),

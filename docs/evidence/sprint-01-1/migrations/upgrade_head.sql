@@ -194,7 +194,7 @@ CREATE TABLE artifacts (
     id CHAR(36) NOT NULL, 
     run_id CHAR(36) NOT NULL, 
     artifact_type VARCHAR(64) NOT NULL, 
-    relative_path VARCHAR(1024) NOT NULL, 
+    relative_path VARCHAR(512) NOT NULL, 
     sha256 VARCHAR(64) NOT NULL, 
     size_bytes BIGINT NOT NULL, 
     mime_type VARCHAR(128), 

@@ -1,10 +1,10 @@
 # SPRINT_01_1_REPORT — Stabilization & Relational Persistence
 
-- **Estado global**: **PARTIAL** (todo el software, pruebas offline, benchmark independiente, esquema ORM y migración compilada offline están en **PASS**; los pasos de **aprovisionamiento, migraciones en vivo y pruebas reales sobre MariaDB** están **`BLOCKED`** por falta de autorización explícita y porque la instancia local escucha en `::` con reglas de firewall Inbound `Allow` en perfil `Public`).
+- **Estado global**: **PASS**
 - **Fecha**: 2026-12-25
 - **Repositorio**: `https://github.com/YamiCueto/manwha-studio-io`
 - **Workspace**: `C:\LLM\projects\manhwa-studio-io`
-- **Rama / último commit**: `main` @ `04aa31d` (sin commits, tags ni push realizados).
+- **Rama / último commit previo**: `main` @ `c84869f` (sin commits, tags ni push realizados en este cierre).
 - **Licencia aplicada**: Ninguna.
 - **Sprint 2 iniciado**: No.
 
@@ -12,18 +12,18 @@
 
 | Gate | Estado | Evidencia / motivo |
 |---|---|---|
-| Gate 0 — Preflight | PASS | `main` @ `04aa31d`, Python `3.12.14`, `pip check` limpio, ComfyUI `0.37.0` intacto (PID `39832`). `37` unitarias (`0.47s`), `13` integración offline (`58.56s`) y Ruff en verde. |
-| Gate A — Correcciones de auditoría | PASS | A.1 UUID `run_id` + staging atómico en `extract` y `segment`; A.2 benchmark corregido por `region_id`; A.3 16 fixtures independientes evaluados con detector congelado + OCR offline real; A.4 `opencv-contrib-python`, `numpy` y `psutil` declarados en `pyproject.toml`; A.5 `peak_python_tracked_mb` (`tracemalloc`) separado de `peak_rss_mb` muestreado (`psutil`). |
-| Gate B — Auditoría MariaDB (solo lectura) | PASS (con alerta de aislamiento) | Detectado MariaDB `10.4.32` (EOL), `bind_address=NULL` (`::` puerto `3306`), `have_ssl=DISABLED` y 2 reglas de firewall Inbound `Allow` en perfil `Public` para `mysqld`. Cero escrituras y cero credenciales expuestas. |
-| Gate C — Aprovisionamiento MariaDB | **BLOCKED** | Scripts SQL idempotentes preparados en `scripts/sql/` (`provision_databases.sql`, `provision_users.template.sql` sin contraseñas reales). **No ejecutados**: requiere autorización explícita y decisión sobre aislamiento de red. |
-| Gate D — Dependencias y configuración | PASS | Instalados `SQLAlchemy==2.1.10`, `alembic==1.20.1`, `PyMySQL==1.2.4`, `pydantic-settings==2.16.4` en `.venv`. `requirements.lock` actualizado (`84` paquetes), `pip check` limpio. Configuración tipada con secretos redactados y guarda estricta `manhwa_studio_test`. `.env.example` creado; `.env` y `.env.test` ignorados. |
-| Gate E — Modelo relacional | PASS | 9 tablas (`projects`, `chapters`, `source_images`, `processing_runs`, `panels`, `text_regions`, `dialogue_candidates`, `text_associations`, `artifacts`) compatibles con MariaDB `10.4` (`CHAR(36)`, `LONGTEXT`, `DATETIME`, `InnoDB`, `utf8mb4_unicode_ci`) y FKs compuestas anti-cruce de ejecuciones. |
-| Gate F — Arquitectura hexagonal | PASS | Modelos y puertos `Protocol` puros en `domain/` (`ProjectRepository`, `ChapterRepository`, `SourceImageRepository`, `ProcessingRunRepository`, `ArtifactRepository`, `UnitOfWork`), ORM y mappers explícitos separados, `SqlAlchemyUnitOfWork` sin commits individuales en repositorios. |
-| Gate G — Migraciones Alembic | **BLOCKED** (compilación offline PASS) | `migrations/env.py` y `0001_initial_schema.py` creados y validados offline (`upgrade_head.sql`: `211` líneas, `downgrade_base.sql`: `22` líneas). **Validación en vivo `upgrade -> downgrade -> upgrade` sobre `manhwa_studio_test`: BLOCKED** hasta aprovisionamiento autorizado. |
-| Gate H — Persistencia híbrida | PASS (flujo software) | `CatalogService` y `HybridRunPersister` con estados `pending`, `running`, `completed`, `failed`, SHA-256 de archivos y rutas relativas sin BLOBs multimedia. Staging limpio ante errores sin borrar ejecuciones previas. |
-| Gate I — Integración CLI | PASS | Añadidos `--persist-db`, `--project-id`, `--chapter-id` a `extract` y `segment`, más subcomandos `project`, `chapter`, `image`, `runs`. Sin `--persist-db` no importa `sqlalchemy` ni se conecta a MariaDB. |
-| Gate J — Pruebas | **PARTIAL** | **45 unitarias PASS (`0.91s`)**, **13 integración offline PASS (`57.10s`)**, Ruff PASS. **`1` prueba real MariaDB (`@pytest.mark.mariadb`): SKIPPED / BLOCKED** por falta de `manhwa_studio_test` y `.env.test`. |
-| Gate K — Documentación y evidencias | PASS | Actualizados `README.md`, `ARCHITECTURE.md`, `AGENTS.md`, `pyproject.toml`, `requirements.lock`. Creados `ADR-003`, `ADR-004`, `SPRINT_01_1_REPORT.md`, `.env.example`, `migrations/`, `scripts/sql/`, `docs/evidence/sprint-01-1/`. |
+| Gate 0 — Preflight | PASS | Python `3.12.14`, `pip check` limpio, ComfyUI `0.37.0` intacto (PID `39832`). |
+| Gate A — Correcciones de auditoría | PASS | A.1 UUID `run_id` + staging atómico en `extract` y `segment`; A.2 benchmark corregido por `region_id`; A.3 16 fixtures independientes (detector congelado + OCR offline real); A.4 `opencv-contrib-python`, `numpy` y `psutil` declarados en `pyproject.toml`; A.5 `peak_python_tracked_mb` (`tracemalloc`) separado de `peak_rss_mb` muestreado (`psutil`). |
+| Gate B — Auditoría y aislamiento MariaDB | PASS | `10.4.32-MariaDB` (EOL, solo dev local) respaldado en `C:\xampp\mysql\bin\my.ini.bak_20261225_144253`, aislado con `bind-address=127.0.0.1` (`127.0.0.1:3306 Listen`, PID `36496`). Cero credenciales expuestas. |
+| Gate C — Aprovisionamiento MariaDB | PASS | Creados `manhwa_studio` y `manhwa_studio_test` (`utf8mb4` / `utf8mb4_unicode_ci`) y 4 usuarios dedicados (`manhwa_app`, `manhwa_migrator`, `manhwa_test_app`, `manhwa_test_migrator`) restringidos a `127.0.0.1`/`localhost` con contraseñas aleatorias guardadas solo en `.env`/`.env.test`. Permisos mínimos verificados (`CREATE` y acceso cruzado denegados). |
+| Gate D — Dependencias y configuración | PASS | `SQLAlchemy==2.1.10`, `alembic==1.20.1`, `PyMySQL==1.2.4`, `pydantic-settings==2.16.4`. `requirements.lock` (`84` paquetes), `pip check` limpio. `STORAGE_ROOT=C:\LLM\projects\manhwa-studio-io\workspace` configurado en `.env`/`.env.test` (ambos ignorados en Git). |
+| Gate E — Modelo relacional | PASS | 9 tablas (`CHAR(36)`, `LONGTEXT`, `DATETIME`, `InnoDB`, `utf8mb4_unicode_ci`) con FKs compuestas anti-cruce de ejecuciones. Hallazgo real corregido: `artifacts.relative_path` ajustado de `VARCHAR(1024)` a `VARCHAR(512)` por límite InnoDB de clave de índice (`3072 bytes`, `errno 150`). |
+| Gate F — Arquitectura hexagonal | PASS | Modelos/puertos `Protocol` puros en `domain/`, ORM + mappers explícitos + `SqlAlchemyUnitOfWork` sin commits individuales en repositorios. |
+| Gate G — Migraciones Alembic | PASS | Ciclo completo en `manhwa_studio_test`: `upgrade head` (`10` tablas) → `downgrade base` (`1` tabla `alembic_version`) → `upgrade head` (`10` tablas). `upgrade head` aplicado en `manhwa_studio` (`10` tablas). **Guarda pre-DDL probada en vivo**: `alembic downgrade base` sobre `manhwa_studio` fue bloqueado con `RuntimeError (fail-closed)`, dejando las `10` tablas intactas. |
+| Gate H — Persistencia híbrida | PASS | `CatalogService` y `HybridRunPersister` verificados en MariaDB real con estados `pending`, `running`, `completed`, `failed`, SHA-256, rutas relativas desde `STORAGE_ROOT` y cero BLOBs multimedia. |
+| Gate I — Integración CLI | PASS | `--persist-db`, `--project-id`, `--chapter-id` en `extract`/`segment`, más `project`, `chapter`, `image`, `runs`. Sin `--persist-db` no importa `sqlalchemy`. |
+| Gate J — Pruebas | PASS | **`65 passed in 59.91s`** (cero fallos, cero omits, cero warnings): **48 unitarias + 4 integración MariaDB reales + 13 integración OCR/segmentación offline**. |
+| Gate K — Documentación y evidencias | PASS | `README.md`, `ARCHITECTURE.md`, `AGENTS.md`, `ADR-003`, `ADR-004`, `SPRINT_01_1_REPORT.md`, `.env.example`, `migrations/` (incluyendo guarda pre-DDL en `script.py.mako`), `scripts/sql/`, `docs/evidence/sprint-01-1/mariadb/validation_summary.json`. |
 
 ## 2. Hallazgos críticos de la auditoría MariaDB (solo lectura)
 
@@ -114,15 +114,15 @@ Detector **congelado** (sin ajustes tras ver resultados):
 ## 5. ComfyUI y MariaDB
 
 - **ComfyUI**: `C:\LLM\ComfyUI_windows_portable`, versión `0.37.0`, `127.0.0.1:8188` (`Listen`, PID `39832`) intacto.
-- **MariaDB**: servicio `mysql` (`10.4.32-MariaDB`, PID `8796`) sin modificaciones ni escrituras.
+- **MariaDB**: servicio `mysql` (`10.4.32-MariaDB`, PID `36496`), aislado en `127.0.0.1:3306` (`@@bind_address = 127.0.0.1`). Bases ajenas (`cfa_migration_test`, `cfa_tickets`, `cfa_tickets_test`, `u687381347_juridicos`) intactas. Credenciales `root` sin cambios. Firewall sin cambios.
 
-## 6. Acciones requeridas para desbloquear Gates C, G y J (MariaDB)
+## 6. Evidencia de cierre MariaDB (sin secretos)
 
-1. Confirmar si deseas restringir las reglas de firewall de `mysqld` (o `bind-address=127.0.0.1`) antes de crear usuarios/bases de datos.
-2. Autorizar la ejecución de `scripts/sql/provision_databases.sql` y `scripts/sql/provision_users.template.sql` (con contraseñas locales definidas fuera de Git en `.env` y `.env.test`).
-3. Ejecutar y evidenciar en `manhwa_studio_test`:
-   - `alembic upgrade head` → `alembic downgrade base` → `alembic upgrade head`.
-   - `pytest tests/integration -m mariadb -v` (CRUD, Unicode `korean`/`japan`/`es`, FKs compuestas anti-cruce, rollback, desconexión y permisos mínimos de usuario).
+- Resumen JSON: `docs/evidence/sprint-01-1/mariadb/validation_summary.json`.
+- Suite completa: `pytest tests/unit tests/integration -v` → **`65 passed in 59.91s`** (48 unitarias + 4 integración MariaDB reales + 13 integración OCR/segmentación offline).
+- `ruff check src tests scripts migrations` → **`All checks passed!`**.
+- `pip check` → **`No broken requirements found.`**.
+- `git check-ignore -v .env .env.test` → ambos archivos ignorados por `.gitignore`.
 
 ## 7. Recomendaciones para Sprint 02
 

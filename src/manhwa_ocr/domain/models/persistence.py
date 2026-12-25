@@ -164,7 +164,7 @@ class Artifact(BaseModel):
     id: UUID
     run_id: UUID
     artifact_type: str = Field(min_length=1, max_length=64)
-    relative_path: str = Field(min_length=1, max_length=1024)
+    relative_path: str = Field(min_length=1, max_length=512)
     sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     size_bytes: int = Field(ge=0)
     mime_type: str | None = Field(default=None, max_length=128)
