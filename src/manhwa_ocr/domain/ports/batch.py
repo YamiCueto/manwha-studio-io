@@ -47,9 +47,40 @@ class BatchJobRepository(Protocol):
 
     def list_items(self, job_id: UUID) -> list[BatchJobItem]: ...
 
-    def claim_job(self, job_id: UUID, worker_id: str) -> bool: ...
+    def claim_job(
+        self,
+        job_id: UUID,
+        worker_id: str,
+        *,
+        lease_seconds: int = 60,
+    ) -> int | None: ...
 
-    def claim_next_item(self, job_id: UUID, worker_id: str) -> BatchJobItem | None: ...
+    def renew_lease(
+        self,
+        job_id: UUID,
+        worker_id: str,
+        owner_generation: int,
+        *,
+        lease_seconds: int = 60,
+    ) -> bool: ...
+
+    def is_job_actively_owned(self, job_id: UUID) -> bool: ...
+
+    def claim_next_item(
+        self,
+        job_id: UUID,
+        worker_id: str,
+        owner_generation: int,
+    ) -> BatchJobItem | None: ...
+
+    def attach_item_run(
+        self,
+        item_id: UUID,
+        *,
+        processing_run_id: UUID,
+        worker_id: str,
+        owner_generation: int,
+    ) -> None: ...
 
     def is_cancel_requested(self, job_id: UUID) -> bool: ...
 
@@ -61,6 +92,8 @@ class BatchJobRepository(Protocol):
         *,
         processing_run_id: UUID,
         duration_ms: int,
+        worker_id: str,
+        owner_generation: int,
     ) -> None: ...
 
     def mark_item_failed(
@@ -70,11 +103,32 @@ class BatchJobRepository(Protocol):
         processing_run_id: UUID | None,
         duration_ms: int,
         error_message: str,
+        worker_id: str,
+        owner_generation: int,
     ) -> None: ...
 
-    def mark_remaining_cancelled(self, job_id: UUID) -> int: ...
+    def mark_remaining_cancelled(
+        self,
+        job_id: UUID,
+        *,
+        worker_id: str,
+        owner_generation: int,
+    ) -> int: ...
 
-    def mark_running_interrupted(self, job_id: UUID) -> int: ...
+    def mark_running_interrupted(
+        self,
+        job_id: UUID,
+        *,
+        force_expired_only: bool = True,
+    ) -> int: ...
+
+    def reconcile_item(
+        self,
+        item_id: UUID,
+        *,
+        status: BatchItemStatus,
+        error_message: str | None = None,
+    ) -> None: ...
 
     def reset_items_for_retry(
         self,
@@ -90,4 +144,6 @@ class BatchJobRepository(Protocol):
         *,
         final_status: BatchJobStatus | None = None,
         error_message: str | None = None,
+        worker_id: str | None = None,
+        owner_generation: int | None = None,
     ) -> BatchJob: ...

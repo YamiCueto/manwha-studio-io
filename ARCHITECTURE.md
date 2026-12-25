@@ -1,4 +1,4 @@
-# ARCHITECTURE.md — Manhwa Studio IO (Sprint 02)
+# ARCHITECTURE.md — Manhwa Studio IO (Sprint 02.1)
 
 ## Visión general
 
@@ -42,9 +42,11 @@ erDiagram
 
 ## Concurrencia, resiliencia y seguridad
 
-- **Reclamo exclusivo**: `claim_job` usa `UPDATE ... WHERE status IN ('pending', 'interrupted')` y `claim_next_item` usa `SELECT ... FOR UPDATE`.
+- **Control de propiedad y fencing (`0003`)**: `claim_job` bloquea `batch_jobs` con `SELECT ... FOR UPDATE`, asigna `lease_owner`, `lease_expires_at`, `heartbeat_at` e incrementa `owner_generation`; un heartbeat en segundo plano renueva el lease mientras el trabajador siga activo. Toda mutación (`claim_next_item`, `attach_item_run`, `mark_item_completed`, `mark_item_failed`, `mark_remaining_cancelled`, `refresh_job_progress`) valida `worker_id`, `owner_generation` y vigencia del lease.
+- **Vinculación anticipada y reconciliación**: `processing_run_id` se enlaza en `batch_job_items` antes de iniciar OCR/segmentación. `job reconcile`, `job resume` y `job retry` rechazan operar si el lease sigue vigente y reconcilian ejecuciones huérfanas tras expiración.
 - **Reutilización OCR**: una única instancia de `PaddleOcrEngine` por trabajo batch en CPU (no toca GPU de ComfyUI).
-- **Cancelación cooperativa**: `job cancel` activa `cancel_requested=true`; el worker lo consulta entre páginas y marca las restantes `cancelled`.
+- **Cancelación cooperativa**: `job cancel` activa `cancel_requested=true`; `claim_job` nunca borra una cancelación pendiente previa al reclamo, y el worker cancela antes de procesar la primera página.
 - **Reintentos y recuperación**: cada intento fallido/reintentado crea un nuevo `processing_run` UUID sin sobrescribir artefactos previos ni reprocesar páginas `completed`.
-- **ZIP seguro**: pre-validación de rutas, symlinks, límites de archivos, tamaño expandido y razón de compresión antes de extraer en temporal.
-- **Migraciones**: `0001_initial_schema.py` permanece congelada; `0002_chapter_batch_processing.py` añade las 3 tablas nuevas con guarda pre-DDL en `downgrade()`.
+- **ZIP seguro**: pre-validación de rutas, symlinks, colisiones duplicadas/case-insensitive en Windows, nombres reservados (`CON`, `PRN`, `AUX`, `NUL`, `COM1-9`, `LPT1-9`), puntos/espacios finales, caracteres de control, `:`, límites de archivos/tamaño/razón y escritura exclusiva (`xb`).
+- **Compatibilidad legacy (`Sprint 01.1`)**: al importar una imagen ya registrada en `source_images` con `relative_path` nulo o ausente/corrupto, `ImportChapterUseCase` copia y verifica SHA-256 sin modificar el archivo origen y repara `relative_path`.
+- **Migraciones**: `0001_initial_schema.py` y `0002_chapter_batch_processing.py` permanecen congeladas; `0003_worker_ownership_leases.py` añade columnas/índice/checks de lease y fencing con guarda pre-DDL fail-closed en `downgrade()`.

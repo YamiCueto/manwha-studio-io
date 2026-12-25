@@ -12,9 +12,12 @@
 
 2. **Cola persistente en MariaDB sin brokers externos (`batch_jobs`, `batch_job_items`)**
    - MariaDB es la fuente de verdad de los estados de trabajos (`pending`, `running`, `completed`, `partial`, `failed`, `cancelled`, `interrupted`) y páginas (`pending`, `running`, `completed`, `failed`, `cancelled`, `interrupted`).
-   - Exclusividad entre trabajadores mediante:
-     - `UPDATE ... WHERE id = :id AND status IN ('pending', 'interrupted')` (`claim_job`).
-     - `SELECT ... WHERE status = 'pending' ORDER BY page_number ASC LIMIT 1 FOR UPDATE` (`claim_next_item`).
+   - Exclusividad y control de propiedad entre trabajadores (actualizado en Sprint 02.1, migración `0003_worker_ownership_leases.py`):
+     - `lease_owner`, `lease_expires_at`, `heartbeat_at` y token monótono `owner_generation` en `batch_jobs`, más `owner_generation` en `batch_job_items`.
+     - Reclamo transaccional `SELECT ... FOR UPDATE` en `claim_job` (admite `pending`, `interrupted` o `running` con lease expirado), incrementando `owner_generation` y **sin limpiar `cancel_requested`**.
+     - Heartbeat en hilo daemon que renueva el lease únicamente si coincide `worker_id`, `owner_generation` y el lease no expiró.
+     - Validación transaccional de propiedad antes de reclamar página, vincular `processing_run_id`, completar, fallar, cancelar restantes o finalizar el trabajo.
+     - `resume`, `retry` y `reconcile` se rechazan si existe un trabajador activo con lease vigente; tras expiración se reconcilian ejecuciones huérfanas (`completed` → confirma página, `failed` → falla página, `pending`/`running` → marca run `failed` y página `interrupted`, sin run → `interrupted`).
 
 3. **Trabajador local secuencial con reutilización de `PaddleOcrEngine`**
    - Reutiliza `ExtractTextUseCase`, `SegmentPanelsUseCase`, `PaddleOcrEngine` y `HybridRunPersister` sin duplicar motores.
@@ -30,10 +33,10 @@
    - Cancelación cooperativa mediante `cancel_requested` leído entre páginas.
    - Los reintentos (`job retry`) y reanudaciones (`job resume`) generan nuevos `processing_run` UUID sin sobrescribir artefactos anteriores ni reprocesar páginas `completed` salvo `--include-completed`.
 
-6. **Migración incremental `0002_chapter_batch_processing.py`**
-   - No se modifica `0001_initial_schema.py`.
-   - Mantiene la guarda pre-DDL fail-closed en `downgrade()`.
-   - Validada exclusivamente sobre `manhwa_studio_test` (`0001 → 0002 → 0001 → 0002`); pendiente autorización explícita para aplicarla en `manhwa_studio`.
+6. **Migraciones incrementales `0002` y `0003`**
+   - No se modifican `0001_initial_schema.py` ni `0002_chapter_batch_processing.py`.
+   - Ambas mantienen la guarda pre-DDL fail-closed en `downgrade()`.
+   - Validadas exclusivamente sobre `manhwa_studio_test` (`0001 → 0002 → 0001 → 0002 → 0003 → 0002 → 0003`); pendiente autorización explícita para aplicar `0002` y `0003` en `manhwa_studio`.
 
 ## Consecuencias
 

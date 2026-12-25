@@ -90,6 +90,10 @@ class BatchJob(BaseModel):
     failed_pages: int = Field(default=0, ge=0)
     cancel_requested: bool = False
     worker_id: str | None = Field(default=None, max_length=128)
+    lease_owner: str | None = Field(default=None, max_length=128)
+    lease_expires_at: datetime | None = None
+    heartbeat_at: datetime | None = None
+    owner_generation: int = Field(default=0, ge=0)
     error_message: str | None = None
     started_at: datetime | None = None
     completed_at: datetime | None = None
@@ -110,6 +114,7 @@ class BatchJobItem(BaseModel):
     attempts: int = Field(default=0, ge=0)
     processing_run_id: UUID | None = None
     worker_id: str | None = Field(default=None, max_length=128)
+    owner_generation: int = Field(default=0, ge=0)
     started_at: datetime | None = None
     completed_at: datetime | None = None
     duration_ms: int | None = Field(default=None, ge=0)

@@ -1,0 +1,62 @@
+{
+  "sprint": "02.1",
+  "title": "Worker Ownership & Batch Hardening",
+  "date": "2026-12-25",
+  "baseline_commit": "2901cd6",
+  "status": "PASS",
+  "notes": "Migrations 0002 and 0003 validated strictly on manhwa_studio_test; manhwa_studio remains at 0001_initial_schema awaiting explicit authorization.",
+  "tests": {
+    "total_passed": 98,
+    "unit_passed": 72,
+    "integration_passed": 26,
+    "warnings": 0,
+    "duration_seconds": 57.45,
+    "baseline_passed": 78,
+    "new_tests_added": 20
+  },
+  "quality": {
+    "ruff_check_exit": 0,
+    "pip_check_exit": 0,
+    "source_comment_hits": 0
+  },
+  "migrations": {
+    "frozen_files_modified": false,
+    "roundtrip_target": "manhwa_studio_test",
+    "roundtrip_sequence": [
+      "0002_chapter_batch_processing",
+      "0003_worker_ownership_leases",
+      "0002_chapter_batch_processing",
+      "0003_worker_ownership_leases"
+    ],
+    "preserved_counts": {
+      "batch_jobs": 10,
+      "batch_job_items": 61
+    },
+    "manhwa_studio": {
+      "revision": "0001_initial_schema",
+      "tables": 10
+    },
+    "manhwa_studio_test": {
+      "revision": "0003_worker_ownership_leases",
+      "tables": 13
+    }
+  },
+  "services": {
+    "comfyui": {
+      "address": "127.0.0.1:8188",
+      "pid": 39832,
+      "intact": true
+    },
+    "mariadb": {
+      "address": "127.0.0.1:3306",
+      "pid": 36496,
+      "isolated_localhost": true
+    }
+  },
+  "privacy_and_scope": {
+    "external_brokers_added": false,
+    "commits_or_push_performed": false,
+    "sprint_03_started": false,
+    "secrets_in_tracked_files": false
+  }
+}

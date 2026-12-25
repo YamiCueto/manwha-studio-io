@@ -1,4 +1,4 @@
-# Manhwa Studio IO — `manhwa-ocr` (Sprint 02)
+# Manhwa Studio IO — `manhwa-ocr` (Sprint 02.1)
 
 Plataforma local para OCR (`PaddleOCR 3.x / PP-OCRv5` CPU), segmentación clásica de viñetas (`OpenCV + NumPy`), importación multipágina segura, cola persistente y procesamiento por lotes de capítulos con MariaDB `10.4` (`SQLAlchemy 2.x + Alembic`).
 
@@ -43,6 +43,7 @@ uv venv .venv --python 3.12 --seed
 .\.venv\Scripts\python.exe -m manhwa_ocr job cancel --job-id <job_uuid>
 .\.venv\Scripts\python.exe -m manhwa_ocr job resume --job-id <job_uuid>
 .\.venv\Scripts\python.exe -m manhwa_ocr job retry --job-id <job_uuid>
+.\.venv\Scripts\python.exe -m manhwa_ocr job reconcile --job-id <job_uuid>
 
 .\.venv\Scripts\python.exe -m manhwa_ocr chapter export --chapter-id <chapter_uuid> --job-id <job_uuid>
 ```
@@ -73,3 +74,4 @@ Modos válidos para `chapter process --mode`: `ocr_only`, `segment_only`, `segme
 - [docs/SPRINT_01_REPORT.md](docs/SPRINT_01_REPORT.md)
 - [docs/SPRINT_01_1_REPORT.md](docs/SPRINT_01_1_REPORT.md)
 - [docs/SPRINT_02_REPORT.md](docs/SPRINT_02_REPORT.md)
+- [docs/SPRINT_02_1_REPORT.md](docs/SPRINT_02_1_REPORT.md)

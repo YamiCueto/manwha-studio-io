@@ -349,7 +349,7 @@ def test_batch_cancel_recover_resume_and_concurrent_claim(s2_uow_factory, tmp_pa
             won = uow.batch_jobs.claim_job(job.id, wid)
             uow.commit()
         with lock:
-            results.append(won)
+            results.append(won is not None)
 
     t1 = threading.Thread(target=_try_claim, args=("worker-A",))
     t2 = threading.Thread(target=_try_claim, args=("worker-B",))
@@ -363,9 +363,25 @@ def test_batch_cancel_recover_resume_and_concurrent_claim(s2_uow_factory, tmp_pa
         uc.run_job(job.id, worker_id="worker-C")
 
     with s2_uow_factory() as uow:
-        item1 = uow.batch_jobs.claim_next_item(job.id, "worker-A")
+        active_job = uow.batch_jobs.get_job(job.id)
+        assert active_job is not None
+        assert active_job.lease_owner is not None
+        item1 = uow.batch_jobs.claim_next_item(
+            job.id, active_job.lease_owner, active_job.owner_generation
+        )
         assert item1 is not None
         uow.commit()
+
+    with pytest.raises(PersistenceError, match="actively owned"):
+        uc.recover_interrupted(job.id)
+
+    with s2_uow_factory() as uow:
+        uow._session.execute(
+            text("UPDATE batch_jobs SET lease_expires_at = '2020-01-01 00:00:00' WHERE id = :id"),
+            {"id": str(job.id)},
+        )
+        uow.commit()
+
     assert uc.recover_interrupted(job.id) == 1
     with s2_uow_factory() as uow:
         assert uow.batch_jobs.get_job(job.id).status == BatchJobStatus.INTERRUPTED

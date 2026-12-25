@@ -30,6 +30,56 @@ def _sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _needs_storage_repair(storage_root: Path, source_image: SourceImage) -> bool:
+    if not source_image.relative_path:
+        return True
+    try:
+        resolved = (storage_root / source_image.relative_path).resolve()
+        resolved.relative_to(storage_root)
+    except (OSError, ValueError):
+        return True
+    if not resolved.is_file():
+        return True
+    return _sha256_file(resolved) != source_image.sha256
+
+
+def _copy_verified_original(
+    *,
+    source_path: Path,
+    storage_root: Path,
+    project_id,
+    chapter_id,
+    image_id,
+    ext: str,
+    expected_sha256: str,
+) -> tuple[Path, str, bool]:
+    dest = (
+        storage_root
+        / "projects"
+        / str(project_id)
+        / "chapters"
+        / str(chapter_id)
+        / "images"
+        / str(image_id)
+        / f"original{ext}"
+    )
+    if dest.is_file() and _sha256_file(dest) == expected_sha256:
+        rel_path = dest.resolve().relative_to(storage_root).as_posix()
+        return dest, rel_path, False
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp_dest = dest.with_suffix(f"{dest.suffix}.tmp")
+    shutil.copy2(source_path, tmp_dest)
+    copied_sha256 = _sha256_file(tmp_dest)
+    if copied_sha256 != expected_sha256:
+        tmp_dest.unlink(missing_ok=True)
+        raise PersistenceError(
+            f"SHA-256 mismatch while copying '{source_path.name}' into STORAGE_ROOT."
+        )
+    tmp_dest.replace(dest)
+    rel_path = dest.resolve().relative_to(storage_root).as_posix()
+    return dest, rel_path, True
+
+
 class ImportChapterUseCase:
     def __init__(
         self,
@@ -128,25 +178,20 @@ class ImportChapterUseCase:
                     source_image = uow.source_images.find_by_chapter_and_sha256(
                         request.chapter_id, sha256
                     )
+                    ext = _FORMAT_TO_EXT.get(img_format, path.suffix.lower())
                     if source_image is None:
                         image_id = uuid4()
-                        ext = _FORMAT_TO_EXT.get(img_format, path.suffix.lower())
-                        dest = (
-                            storage_root
-                            / "projects"
-                            / str(request.project_id)
-                            / "chapters"
-                            / str(request.chapter_id)
-                            / "images"
-                            / str(image_id)
-                            / f"original{ext}"
+                        dest, rel_path, copied = _copy_verified_original(
+                            source_path=path,
+                            storage_root=storage_root,
+                            project_id=request.project_id,
+                            chapter_id=request.chapter_id,
+                            image_id=image_id,
+                            ext=ext,
+                            expected_sha256=sha256,
                         )
-                        dest.parent.mkdir(parents=True, exist_ok=True)
-                        tmp_dest = dest.with_suffix(f"{dest.suffix}.tmp")
-                        shutil.copy2(path, tmp_dest)
-                        tmp_dest.replace(dest)
-                        created_copies.append(dest)
-                        rel_path = dest.resolve().relative_to(storage_root).as_posix()
+                        if copied:
+                            created_copies.append(dest)
                         source_image = SourceImage(
                             id=image_id,
                             chapter_id=request.chapter_id,
@@ -159,6 +204,21 @@ class ImportChapterUseCase:
                         )
                         uow.source_images.add(source_image)
                         uow.flush()
+                    elif _needs_storage_repair(storage_root, source_image):
+                        dest, rel_path, copied = _copy_verified_original(
+                            source_path=path,
+                            storage_root=storage_root,
+                            project_id=request.project_id,
+                            chapter_id=request.chapter_id,
+                            image_id=source_image.id,
+                            ext=ext,
+                            expected_sha256=source_image.sha256,
+                        )
+                        if copied:
+                            created_copies.append(dest)
+                        uow.source_images.update_relative_path(source_image.id, rel_path)
+                        uow.flush()
+                        source_image = source_image.model_copy(update={"relative_path": rel_path})
 
                     if (source_image.id, path.name) in existing_by_key:
                         skipped += 1

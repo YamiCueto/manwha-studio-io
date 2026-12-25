@@ -335,9 +335,11 @@ class BatchJobOrm(Base):
         CheckConstraint("processed_pages >= 0", name="ck_batch_jobs_proc_nonneg"),
         CheckConstraint("succeeded_pages >= 0", name="ck_batch_jobs_ok_nonneg"),
         CheckConstraint("failed_pages >= 0", name="ck_batch_jobs_fail_nonneg"),
+        CheckConstraint("owner_generation >= 0", name="ck_batch_jobs_owner_gen_nonneg"),
         Index("ix_batch_jobs_chapter_id", "chapter_id"),
         Index("ix_batch_jobs_status", "status"),
         Index("ix_batch_jobs_created_at", "created_at"),
+        Index("ix_batch_jobs_lease_expires", "status", "lease_expires_at"),
         _TABLE_ARGS_BASE,
     )
 
@@ -357,6 +359,10 @@ class BatchJobOrm(Base):
     failed_pages: Mapped[int] = mapped_column(Integer, nullable=False)
     cancel_requested: Mapped[bool] = mapped_column(Boolean, nullable=False)
     worker_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    lease_owner: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    lease_expires_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
+    heartbeat_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
+    owner_generation: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     error_message: Mapped[str | None] = mapped_column(Text(), nullable=True)
     started_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
     completed_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
@@ -371,6 +377,7 @@ class BatchJobItemOrm(Base):
         UniqueConstraint("job_id", "chapter_page_id", name="uq_batch_items_job_page"),
         CheckConstraint("page_number >= 1", name="ck_batch_items_page_pos"),
         CheckConstraint("attempts >= 0", name="ck_batch_items_attempts_nonneg"),
+        CheckConstraint("owner_generation >= 0", name="ck_batch_items_owner_gen_nonneg"),
         CheckConstraint(
             "status IN ('pending', 'running', 'completed', 'failed', 'cancelled', 'interrupted')",
             name="ck_batch_items_status",
@@ -397,6 +404,7 @@ class BatchJobItemOrm(Base):
         UuidColumn, ForeignKey("processing_runs.id", ondelete="SET NULL"), nullable=True
     )
     worker_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    owner_generation: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     started_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
     completed_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
     duration_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)

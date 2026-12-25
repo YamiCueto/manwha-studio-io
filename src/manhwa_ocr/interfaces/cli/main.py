@@ -175,6 +175,10 @@ def build_parser() -> argparse.ArgumentParser:
     j_retry = job_sub.add_parser("retry", help="Retry failed items in a job.")
     j_retry.add_argument("--job-id", required=True)
     j_retry.add_argument("--include-completed", action="store_true")
+    j_reconcile = job_sub.add_parser(
+        "reconcile", help="Reconcile orphaned processing runs for a job with an expired lease."
+    )
+    j_reconcile.add_argument("--job-id", required=True)
     return parser
 
 
@@ -616,6 +620,10 @@ def _handle_catalog(args: argparse.Namespace) -> int:
                 UUID(args.job_id), include_completed=bool(args.include_completed)
             )
             _print_job_summary(finished)
+            return 0
+        if args.job_command == "reconcile":
+            reconciled = batch_uc.reconcile_orphaned_runs(UUID(args.job_id))
+            print(f"Reconciled items: {reconciled}")
             return 0
     return 2
 

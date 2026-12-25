@@ -124,6 +124,12 @@ class SqlAlchemySourceImageRepository:
         row = self._session.scalars(stmt).first()
         return source_image_from_orm(row) if row is not None else None
 
+    def update_relative_path(self, image_id: UUID, relative_path: str) -> None:
+        row = self._session.get(SourceImageOrm, str(image_id))
+        if row is None:
+            raise LookupError(f"SourceImage not found: {image_id}")
+        row.relative_path = relative_path
+
     def list_by_chapter(self, chapter_id: UUID) -> list[SourceImage]:
         stmt = (
             select(SourceImageOrm)
