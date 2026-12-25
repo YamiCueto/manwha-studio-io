@@ -24,7 +24,7 @@ $ApiProc = Start-Process -FilePath $PythonExe `
     -PassThru -NoNewWindow
 
 $WorkerProc = Start-Process -FilePath $PythonExe `
-    -ArgumentList @("-m", "manhwa_ocr.interfaces.worker.main") `
+    -ArgumentList @("-m", "manhwa_ocr.interfaces.worker") `
     -WorkingDirectory $RepoRoot `
     -RedirectStandardOutput (Join-Path $LogDir "studio-worker.log") `
     -RedirectStandardError (Join-Path $LogDir "studio-worker.err.log") `

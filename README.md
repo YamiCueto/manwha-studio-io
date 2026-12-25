@@ -91,3 +91,4 @@ Modos válidos para `chapter process --mode`: `ocr_only`, `segment_only`, `segme
 - [docs/SPRINT_02_REPORT.md](docs/SPRINT_02_REPORT.md)
 - [docs/SPRINT_02_1_REPORT.md](docs/SPRINT_02_1_REPORT.md)
 - [docs/SPRINT_03_REPORT.md](docs/SPRINT_03_REPORT.md)
+- [docs/SPRINT_03_1_REPORT.md](docs/SPRINT_03_1_REPORT.md)

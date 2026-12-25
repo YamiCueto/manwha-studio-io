@@ -1,0 +1,63 @@
+{
+  "sprint": "03.1",
+  "title": "Visual Editor Stabilization & Local Acceptance",
+  "date": "2026-12-25",
+  "baseline_commit": "af054a8",
+  "status": "PARTIAL",
+  "pending_action": "Aceptación manual del usuario en el navegador sobre http://127.0.0.1:4200 (entorno dejado encendido).",
+  "gate_a_reproducibility": {
+    "requirements_lock_count": 90,
+    "clean_venv_install": "PASS",
+    "clean_venv_pip_check": "No broken requirements found.",
+    "clean_venv_imports": "PASS",
+    "frontend_npm_ci": "PASS (294 packages, 0 vulnerabilities)",
+    "frontend_build": "PASS (260.77 kB initial + 294.47 kB lazy)",
+    "frontend_vitest": "3 test files passed, 9 passed (9) in 1.12s"
+  },
+  "gate_d_manhwa_studio_upgrade": {
+    "backup_file": "manhwa_studio_pre_s3_20261225_151708.sql",
+    "backup_size_bytes": 30820,
+    "backup_sha256": "85d2929df8c0d9c347975296a9e099f81a94c2bc7774f7db9ed871a39780d840",
+    "revision_before": "0001_initial_schema",
+    "tables_before": 10,
+    "revision_after": "0004_human_reviews",
+    "tables_after": 15,
+    "status": "PASS"
+  },
+  "gate_e_full_suite": {
+    "ruff_check_exit": 0,
+    "pip_check_exit": 0,
+    "pytest_exit": 0,
+    "python_passed": 103,
+    "python_duration_seconds": 63.79,
+    "frontend_vitest_passed": 9
+  },
+  "gate_f_live_studio": {
+    "api_url": "http://127.0.0.1:8000",
+    "api_pid": 49268,
+    "web_url": "http://127.0.0.1:4200",
+    "web_pid": 44216,
+    "worker_status": "running",
+    "mariadb_address": "127.0.0.1:3306",
+    "mariadb_pid": 36496,
+    "comfyui_address": "127.0.0.1:8188",
+    "comfyui_pid": 39832,
+    "demo_project": "Demo Aceptación S3.1",
+    "demo_project_id": "866d5cc2-d099-432a-9caa-b4f9ff818c83",
+    "demo_chapter_id": "2ed2b068-432d-475b-ab3c-b40bc88b8d46",
+    "demo_job_id": "22ec8457-ca1b-4a27-bfa9-3efd8978e2e1",
+    "demo_job_status": "completed",
+    "demo_pages_ok": "2/2",
+    "demo_page1_detected_texts": [
+      "No podemos esperar.",
+      "Sigue el camino."
+    ],
+    "demo_page1_panels": 2,
+    "demo_page1_dialogues": 4
+  },
+  "constraints": {
+    "chrome_remote_debugging_enabled": false,
+    "commits_or_push_performed": false,
+    "sprint_04_started": false
+  }
+}
