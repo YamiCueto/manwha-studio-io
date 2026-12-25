@@ -1,0 +1,66 @@
+[
+  {
+    "filename": "sample_es.png",
+    "language": "es",
+    "format": "PNG",
+    "width": 960,
+    "height": 420,
+    "expected_texts": [
+      "¿Estás listo para entrar al calabozo?",
+      "Mañana será nuestra última oportunidad."
+    ]
+  },
+  {
+    "filename": "sample_en.png",
+    "language": "en",
+    "format": "PNG",
+    "width": 960,
+    "height": 420,
+    "expected_texts": [
+      "We have to leave before sunrise.",
+      "The gate is opening right now!"
+    ]
+  },
+  {
+    "filename": "sample_korean.webp",
+    "language": "korean",
+    "format": "WEBP",
+    "width": 960,
+    "height": 420,
+    "expected_texts": [
+      "안녕하세요 만나서 반갑습니다",
+      "지금 바로 출발해야 합니다"
+    ]
+  },
+  {
+    "filename": "sample_japan.png",
+    "language": "japan",
+    "format": "PNG",
+    "width": 960,
+    "height": 420,
+    "expected_texts": [
+      "こんにちは、世界",
+      "今すぐ出発しよう"
+    ]
+  },
+  {
+    "filename": "sample_tall_manhwa.webp",
+    "language": "korean",
+    "format": "WEBP",
+    "width": 690,
+    "height": 2800,
+    "expected_texts": [
+      "여기는 위험한 곳입니다",
+      "조심해서 따라오세요",
+      "드디어 출구가 보입니다"
+    ]
+  },
+  {
+    "filename": "sample_empty.png",
+    "language": "en",
+    "format": "PNG",
+    "width": 800,
+    "height": 600,
+    "expected_texts": []
+  }
+]
